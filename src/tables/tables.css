@@ -1,0 +1,76 @@
+/* A table follows the width of its own place: next to something else it is narrow on a wide screen too. */
+.rv-table-frame { container: rv-table / inline-size; min-width: 0; overflow-x: auto; }
+.rv-table :is(th, td) { width: var(--rv-col); }
+@container rv-table (max-width: 779px) { .rv-col-tablet { display: none; } }
+@container rv-table (max-width: 559px) {
+  .rv-table :is(th, td) { width: var(--rv-col-narrow, var(--rv-col)); }
+  .rv-table :is(.rv-col-phone, .rv-col-tablet) { display: none; }
+}
+.rv-col-desktop { display: none; }
+.rv-table-frame.is-sticky { overflow: visible; }
+.rv-table-frame.is-sticky thead :is(th, td) { position: sticky; top: var(--rv-table-top, var(--rv-bar, 0px)); z-index: 2; background: var(--rv-bg); }
+.rv-table { --rv-cell: 11px; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rv-table.is-compact, [data-rv-density="compact"] .rv-table:not(.is-comfortable) { --rv-cell: 6px; }
+.rv-table :is(th, td) { padding: var(--rv-cell) 10px; text-align: left; vertical-align: middle; }
+/* The words of a table start where the title above it starts. */
+.rv-table tr > :first-child { padding-left: 0; }
+.rv-table tr > :last-child { padding-right: 0; }
+.rv-table thead :is(th, td) { border-bottom: 1px solid var(--rv-rule); color: var(--rv-muted); font-size: var(--rv-size-small); font-weight: 700; white-space: nowrap; }
+.rv-table thead button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; }
+.rv-table thead button:hover, .rv-table thead [aria-sort] button { color: var(--rv-fg); }
+.rv-table thead .rv-icon { opacity: 0.55; }
+.rv-table thead .rv-icon.is-active { opacity: 1; }
+.rv-table.is-compact :is(th, td) { padding-inline: 8px; }
+.rv-table.is-compact thead .rv-icon:not(.is-active) { display: none; }
+.rv-table.is-compact tbody th { min-width: 130px; }
+.rv-table tbody tr { position: relative; border-bottom: 1px solid var(--rv-rule); }
+.rv-table tbody th { font-weight: 700; }
+.rv-table .is-right { text-align: right; }
+.rv-table:not(.is-fixed) tbody .is-right { white-space: nowrap; }
+.rv-table .is-center { text-align: center; }
+.rv-table.is-clickable tbody tr { cursor: pointer; }
+.rv-table.is-clickable tbody tr:hover { background: var(--rv-soft); }
+.rv-table tbody tr[aria-selected="true"] { background: var(--rv-soft); }
+.rv-table.is-clickable tbody tr:hover, .rv-table tbody tr[aria-selected="true"] { box-shadow: -8px 0 0 var(--rv-soft), 8px 0 0 var(--rv-soft); }
+.rv-table tbody tr[aria-selected="true"] .rv-group { overflow: hidden; color: var(--rv-first-text); font-size: var(--rv-size); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+/* The heading has the width of the table, whatever columns are hidden. */
+.rv-root .rv-table tbody .rv-table-group { height: 40px; background: none; box-shadow: none; cursor: auto; }
+.rv-table tbody:not(:first-of-type) .rv-table-group { height: 52px; }
+.rv-table-group :is(.rv-group, .rv-section) { position: absolute; inset: auto 0 6px; }
+.rv-section { overflow: hidden; font-size: var(--rv-size-lead); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.rv-table tbody:first-of-type .rv-table-group.is-section { height: 48px; }
+.rv-table tbody:not(:first-of-type) .rv-table-group.is-section { height: 72px; }
+.rv-table .is-section + .rv-table-group { height: 40px !important; }
+.rv-cards > .rv-section { padding-top: 16px; }
+.rv-cards > .rv-group { padding-top: 12px; font-weight: 700; }
+.rv-root .rv-row-link { padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; text-align: left; text-decoration: none; }
+.rv-root a.rv-row-link::after { content: ""; position: absolute; inset: 0; }
+.rv-table.is-fixed { table-layout: fixed; }
+.rv-table.is-fixed :is(th, td) { overflow-wrap: anywhere; }
+@container rv-table (max-width: 559px) { .rv-table.is-fixed :is(th, td) { padding-inline: 5px; font-size: var(--rv-size-small); } .rv-table.is-fixed tr > :first-child { padding-left: 0; } .rv-table.is-fixed tr > :last-child { padding-right: 0; } }
+.rv-table.is-fixed thead th { hyphens: auto; overflow-wrap: break-word; white-space: normal; }
+.rv-table.is-fixed thead button { max-width: 100%; text-align: inherit; }
+.rv-root .rv-table.is-fixed .rv-row-link { display: block; width: 100%; }
+.rv-points { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--rv-soft); font-weight: 800; text-align: right; }
+.rv-more { display: grid; place-items: center; min-height: 48px; }
+
+.rv-cards { display: grid; gap: 8px; }
+.rv-root .rv-card-row { display: block; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rv-rule); background: none; color: inherit; text-align: left; text-decoration: none; }
+.rv-root .rv-card-row[aria-pressed="true"] { background: var(--rv-soft-strong); }
+.rv-rowcard { display: flex; justify-content: space-between; gap: 16px; }
+.rv-rowcard > div:first-child { display: grid; min-width: 0; }
+.rv-rowcard small, .rv-rowcard-more { color: var(--rv-muted); font-size: var(--rv-size-small); }
+.rv-rowcard-aside { flex: none; font-weight: 800; text-align: right; }
+
+.rv-matches li { border-top: 1px solid var(--rv-rule); }
+.rv-root .rv-match { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; color: inherit; text-decoration: none; }
+.rv-root a.rv-match:hover strong:first-child { text-decoration: underline; }
+.rv-match > span { display: grid; min-width: 0; }
+.rv-match strong { font-size: var(--rv-size-lead); line-height: 1.3; }
+.rv-match small { font-weight: 600; }
+.rv-match-score { flex: none; text-align: right; }
+.rv-match .is-win { color: var(--rv-gain-text); }
+.rv-match .is-loss { color: var(--rv-loss-text); }
+
+/* The points always stay in view: on a small screen without the bar. */
+@container rv-table (max-width: 559px) { .rv-standings :is(th, td):last-child { width: auto !important; } .rv-standings .rv-points { width: auto !important; } .rv-standings :is(th, td) { padding-inline: 5px; } }

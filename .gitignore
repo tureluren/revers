@@ -1,0 +1,15 @@
+node_modules
+build
+coverage
+site/dist
+site/generated
+storybook-static
+*.log
+
+# A package made with `npm pack`, and files of the system or an editor.
+*.tgz
+.DS_Store
+.idea
+
+# The design files stay out of the public repository.
+*.pdf

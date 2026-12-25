@@ -1,0 +1,59 @@
+// What the code of Revers shares. `hinmil.config.json` makes these types known in
+// every file, and scripts/api.mjs writes them into index.d.ts. The build
+// takes this file along, so that apps know the types too (`hinmil.globals` in package.json).
+
+// What React can render.
+Node :: ReactElement | String | Number | Boolean | Null | Undefined | [Node]
+
+// As in CSS, with the names in camelCase.
+Style :: Object String (String | Number)
+
+MouseEvent :: Event
+KeyboardEvent :: Event
+PointerEvent :: Event
+FocusEvent :: Event
+
+// The background of a colour plane. Everything on it adapts by itself.
+Tone :: "plain" | "match" | "pitch" | "market" | "analysis" | "range" | "clay" | "darts" | "lists"
+
+// The two parties: yellow is always the first one or the choice, pink the second.
+Side :: "first" | "second"
+
+// What a message or a label means.
+Intent :: "neutral" | "info" | "positive" | "warning" | "negative"
+
+Theme :: "light" | "dark"
+Density :: "comfortable" | "compact"
+Size :: "small" | "medium" | "large"
+Result :: "win" | "draw" | "loss"
+Breakpoint :: "phone" | "tablet" | "desktop"
+
+// The props that every component takes.
+BaseProps :: {
+  id :: String | Undefined,
+  className :: String | Undefined,
+  style :: Style | Undefined
+}
+
+// What Revers asks of a link. Plug in the link of your router with `ReversProvider link`.
+LinkProps :: {
+  href :: String,
+  className :: String | Undefined,
+  title :: String | Undefined,
+  style :: Style | Undefined,
+  onClick :: (MouseEvent -> ()) | Undefined,
+  "aria-label" :: String | Undefined,
+  "aria-current" :: "page" | "true" | Undefined,
+  role :: String | Undefined,
+  tabIndex :: Number | Undefined,
+  children :: Node | Undefined
+}
+
+LinkComponent :: LinkProps -> ReactElement
+
+// A choice in a list.
+Option :: {
+  value :: String,
+  label :: String,
+  disabled :: Boolean | Undefined
+}

@@ -1,0 +1,93 @@
+{
+  "name": "revers",
+  "version": "0.1.0",
+  "description": "Both sides of the numbers. React components for sport and markets.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./revers.css": "./build/revers.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY.md"
+  ],
+  "hinmil": {
+    "globals": [
+      "./build/core/types.hm"
+    ]
+  },
+  "keywords": [
+    "react",
+    "components",
+    "charts",
+    "sport",
+    "football",
+    "lineup",
+    "tennis",
+    "darts",
+    "markets",
+    "hinmil"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "npm run api && vite site",
+    "storybook": "storybook dev -p 6006",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\"",
+    "build": "npm run clean && node scripts/build.mjs && node scripts/api.mjs",
+    "api": "node scripts/api.mjs",
+    "icons": "node scripts/icons.mjs",
+    "copy": "./scripts/copy-to.sh",
+    "site:build": "npm run api && vite build site && storybook build -o site/dist/storybook --quiet",
+    "typecheck": "npm run hm && npm run api && tsc -p tests/types",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "hm": "hinmil"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^9.39.5",
+    "@storybook/addon-a11y": "^10.6.11",
+    "@storybook/addon-docs": "^10.6.11",
+    "@storybook/react-vite": "^10.6.11",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^14.0.0",
+    "hinmil": "^0.5.0",
+    "jsdom": "^26.1.0",
+    "lucide-static": "^1.96.0",
+    "playwright": "1.66",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^10.6.11",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12"
+  }
+}

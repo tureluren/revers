@@ -1,0 +1,16 @@
+{
+  "globals": [
+    "src/core/types.hm"
+  ],
+  "files": {
+    "exclude": [
+      "**/node_modules/**",
+      "**/.git/**",
+      "build/**",
+      "site/dist/**",
+      "site/generated/**",
+      "scripts/**",
+      "*.config.js"
+    ]
+  }
+}

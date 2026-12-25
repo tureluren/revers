@@ -1,0 +1,11 @@
+.site-hero { padding-block: 64px; }
+.site-lead { max-width: 640px; font-size: 21px; }
+.site-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.site-planes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.site-root a.site-name, .rv-root a.site-name { color: inherit; text-decoration: none; }
+.rv-root a.site-name:hover { text-decoration: underline; }
+.site-code { overflow-x: auto; margin: 0; padding: 18px; border-radius: 10px; background: #0f0d2b; color: #e8e6ff; font: 400 15px/1.6 ui-monospace, Menlo, monospace; }
+.site-type { overflow-wrap: anywhere; font-size: 14px; }
+.site-colours { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.site-colours > div { display: grid; padding: 48px 18px 14px; }
+@media (max-width: 1024px) { .site-planes > * { grid-column: 1 / -1 !important; } }

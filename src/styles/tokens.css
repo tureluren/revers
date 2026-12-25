@@ -1,0 +1,173 @@
+@font-face {
+  font-family: "Revers Saira";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/saira-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Revers Saira";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/saira-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The brand: the same everywhere. */
+:root {
+  --rv-yellow: #ffd02e;
+  --rv-pink: #ffb8d6;
+  --rv-green: #36c48c;
+  --rv-red: #ff8a7a;
+  --rv-ink: #17143d;
+  --rv-blue: #2d37d6;
+  --rv-lilac: #cdd0ff;
+
+  --rv-first: var(--rv-yellow);
+  --rv-second: var(--rv-pink);
+  --rv-gain: var(--rv-green);
+  --rv-loss: var(--rv-red);
+
+  --rv-font: "Revers Saira", "Saira", system-ui, sans-serif;
+  --rv-radius: 10px;
+  --rv-radius-small: 7px;
+  --rv-control: 44px;
+  --rv-control-small: 36px;
+  --rv-pad: 32px;
+
+  /* The space between things is 4, 8, 12, 16, 24 or 32 pixels.
+     The sizes of words: the text and what goes with it, a mark, a name that leads, a heading, a number. */
+  --rv-size: 17px;
+  --rv-size-small: 16px;
+  --rv-size-tiny: 13px;
+  --rv-size-lead: 19px;
+  --rv-size-heading: 22px;
+  --rv-size-figure: 36px;
+
+  /* Parts of a whole. */
+  --rv-share-1: var(--rv-yellow);
+  --rv-share-2: #b9b4e6;
+  --rv-share-3: var(--rv-pink);
+  --rv-share-4: var(--rv-green);
+  --rv-share-5: #7a7fff;
+  --rv-share-6: var(--rv-red);
+  --rv-share-7: #6fcfe8;
+  --rv-share-8: #c4e86b;
+}
+
+[data-rv-density="compact"] {
+  --rv-control: 36px;
+  --rv-control-small: 30px;
+  --rv-pad: 20px;
+  --rv-size: 15px;
+  --rv-size-small: 14px;
+  --rv-size-lead: 17px;
+  --rv-size-heading: 18px;
+  --rv-size-figure: 26px;
+}
+
+/* Light: ink on white. Also dialogs and popovers in the dark theme. */
+.rv-on-plain,
+.rv-on-paper {
+  color-scheme: light;
+  --rv-bg: #fff;
+  --rv-bg-flat: #fff;
+  --rv-fg: var(--rv-ink);
+  --rv-muted: #57537c;
+  --rv-rule: #e2e0ee;
+  --rv-seam: #b5b1cf;
+  --rv-edge: #8d89ad;
+  --rv-soft: #ecebf7;
+  --rv-soft-strong: #dbd8ef;
+  --rv-track: #d9d6ee;
+  --rv-idle: #b9b4d9;
+  --rv-strong: var(--rv-ink);
+  --rv-on-strong: #fff;
+  --rv-field: #fff;
+  --rv-gain-text: #0b6b4a;
+  --rv-loss-text: #b3321f;
+  --rv-warning-text: #7a5600;
+  --rv-link: var(--rv-blue);
+  --rv-first-text: var(--rv-blue);
+  --rv-second-text: #b0246e;
+  --rv-series-1: #2d37d6;
+  --rv-series-2: #d1347f;
+  --rv-series-3: #0b7a54;
+  --rv-series-4: #c2410c;
+  --rv-series-5: #17143d;
+  --rv-series-6: #8b3fc0;
+  --rv-series-7: #0e7490;
+  --rv-series-8: #7a6a00;
+  --rv-focus: var(--rv-blue);
+}
+
+/* On colour and in the dark theme: white on the plane. */
+.rv-on-match,
+.rv-on-pitch,
+.rv-on-market,
+.rv-on-analysis,
+.rv-on-range,
+.rv-on-clay,
+.rv-on-darts,
+.rv-on-lists,
+.rv-on-menu,
+[data-rv-theme="dark"].rv-on-plain,
+[data-rv-theme="dark"] .rv-on-plain {
+  color-scheme: dark;
+  --rv-fg: #fff;
+  --rv-muted: rgb(255 255 255 / 0.84);
+  --rv-rule: rgb(255 255 255 / 0.22);
+  --rv-seam: rgb(255 255 255 / 0.42);
+  --rv-edge: rgb(255 255 255 / 0.65);
+  --rv-soft: rgb(23 20 61 / 0.42);
+  --rv-soft-strong: rgb(23 20 61 / 0.66);
+  --rv-track: rgb(23 20 61 / 0.5);
+  --rv-idle: rgb(255 255 255 / 0.62);
+  --rv-strong: #fff;
+  --rv-on-strong: var(--rv-ink);
+  --rv-field: rgb(23 20 61 / 0.42);
+  --rv-gain-text: #5fe3ac;
+  --rv-loss-text: #ffa698;
+  --rv-warning-text: #ffd02e;
+  --rv-link: #fff;
+  --rv-first-text: var(--rv-yellow);
+  --rv-second-text: var(--rv-pink);
+  --rv-series-1: var(--rv-yellow);
+  --rv-series-2: var(--rv-pink);
+  --rv-series-3: #5fe3ac;
+  --rv-series-4: #ffa698;
+  --rv-series-5: #fff;
+  --rv-series-6: #b9b4ff;
+  --rv-series-7: #7fd1ff;
+  --rv-series-8: #c4e86b;
+  --rv-focus: #fff;
+}
+
+[data-rv-theme="dark"].rv-on-plain,
+[data-rv-theme="dark"] .rv-on-plain,
+.rv-on-lists,
+.rv-on-menu {
+  --rv-soft: #322d66;
+  --rv-soft-strong: #453f86;
+  --rv-track: #3b3673;
+  --rv-field: #221e50;
+  --rv-muted: #b8b4d8;
+  --rv-rule: #2f2a60;
+  --rv-seam: #5b549c;
+}
+
+[data-rv-theme="dark"].rv-on-plain,
+[data-rv-theme="dark"] .rv-on-plain { --rv-bg: var(--rv-ink); --rv-bg-flat: var(--rv-ink); }
+
+.rv-on-match { --rv-bg-flat: #0a6444; --rv-bg: radial-gradient(circle at 50% 35%, #0e7f5c, #0a6444 75%); }
+.rv-on-pitch { --rv-bg-flat: #0b5163; --rv-bg: linear-gradient(150deg, #0e7e5a, #0b5163); }
+.rv-on-market { --rv-bg-flat: #2d37d6; --rv-bg: radial-gradient(circle at 60% 55%, #4f59f5, #2d37d6 75%); }
+.rv-on-analysis { --rv-bg-flat: #6138c4; --rv-bg: linear-gradient(155deg, #2d37d6, #6138c4); }
+.rv-on-range { --rv-bg-flat: #7c2f9c; --rv-bg: linear-gradient(160deg, #4f35be, #7c2f9c); }
+.rv-on-clay { --rv-bg-flat: #962f19; --rv-bg: radial-gradient(circle at 50% 35%, #ad3e27, #962f19 75%); }
+.rv-on-darts { --rv-bg-flat: #671d4f; --rv-bg: radial-gradient(circle at 50% 35%, #90307a, #671d4f 80%); }
+.rv-on-lists { --rv-bg-flat: #17143d; --rv-bg: linear-gradient(160deg, #17143d, #2e2873); }
+.rv-on-menu { --rv-bg-flat: #17143d; --rv-bg: var(--rv-ink); }
