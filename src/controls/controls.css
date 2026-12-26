@@ -82,7 +82,7 @@
 .rv-multi { position: relative; }
 .rv-input.is-multi { flex-wrap: wrap; gap: 8px; padding: 5px 8px; }
 .rv-root .rv-input.is-multi input { flex: 1 1 100px; min-height: 30px; padding: 0 6px; }
-.rv-options { position: absolute; top: calc(100% + 6px); right: 0; left: 0; z-index: 30; max-height: 280px; overflow-y: auto; border: 1px solid var(--rv-rule); border-radius: var(--rv-radius); box-shadow: 0 12px 32px rgb(23 20 61 / 0.25); }
+.rv-options { box-sizing: border-box; right: auto; bottom: auto; z-index: 30; width: var(--rv-anchor-width); margin: 0; max-height: 280px; overflow-y: auto; border: 1px solid var(--rv-rule); border-radius: var(--rv-radius); box-shadow: 0 12px 32px rgb(23 20 61 / 0.25); }
 .rv-root .rv-options { padding: 6px; }
 .rv-option { padding: 9px 12px; border-radius: 7px; cursor: pointer; }
 .rv-option[aria-selected="true"] { background: var(--rv-yellow); color: var(--rv-ink); }

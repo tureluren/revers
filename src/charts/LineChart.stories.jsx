@@ -42,3 +42,18 @@ export const Steps = {
 export const Dots = {
   render: () => <LineChart label="Trials" series={[{ id: "trial", label: "Trial", shape: "dots", points: month(4) }, { id: "best", label: "Best so far", shape: "step", points: [{ x: 0, y: 1510 }, { x: 12, y: 1470 }, { x: 39, y: 1450 }] }]} />
 };
+
+// A measurement every ten seconds. The last point pulses; a gap is a gap in the measurements.
+export const Live = {
+  render: () => (
+    <LineChart
+      formatY={y => `${y.toFixed(0)} °C`}
+      height={180}
+      label="Temperature of the processor, last half hour"
+      live
+      series={[{ id: "cpu", label: "Processor", area: true, points: Array.from({ length: 180 }, (_, i) => ({ x: Date.UTC(2026, 11, 26, 12, 0, i * 10), y: i > 60 && i < 70 ? null : 52 + Math.sin(i / 11) * 5 + Math.sin(i / 3) })) }]}
+      xScale="time"
+      yDomain={[40, 70]}
+    />
+  )
+};

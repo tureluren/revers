@@ -2,7 +2,9 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, test, vi } from "vitest";
-import { AppShell, Button, CheckboxGroup, ConfirmDialog, DataTable, Dialog, FilterBar, Grid, GridItem, LineChart, Lineup, LoadState, MarginBar, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, ReversProvider, SetScores, SideMenu, Standings, Surface, Toaster } from "../src/index.js";
+import { ActivityRow, AppShell, Button, CheckboxGroup, ConfirmDialog, DataTable, Dialog, FilterBar, Gauge, Grid, GridItem, LineChart, Lineup, LoadState, MarginBar, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, ReversProvider, Sea, SetScores, Ship, ShipLoad, ShipPart, SideMenu, Standings, Surface, Toaster } from "../src/index.js";
+import { scaleOf } from "../src/figures/gaugeScale.js";
+import { linesOf } from "../src/figures/seaLines.js";
 import { show } from "./helpers.jsx";
 
 const player = n => ({ id: `p${n}`, name: `Player ${n}`, number: n, rating: 7 });
@@ -122,6 +124,14 @@ describe("NoticeList", () => {
     expect(screen.queryByText("All is well")).not.toBeInTheDocument();
     rerender(<ReversProvider><NoticeList empty="All is well" items={[]} label="Attention" /></ReversProvider>);
     expect(screen.getByText("All is well")).toBeInTheDocument();
+  });
+
+  test("a notice can carry a button; its words still lead to the page", async () => {
+    const onClick = vi.fn();
+    show(<NoticeList items={[{ key: "a", title: "Feed refused", href: "/feed", action: <Button onClick={onClick}>Try again</Button> }]} label="Attention" />);
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "Feed refused" })).toHaveAttribute("href", "/feed");
   });
 });
 
@@ -329,6 +339,88 @@ describe("MultiSelect", () => {
     expect(screen.getByText("b")).toBeInTheDocument();
     await userEvent.type(input, "{Backspace}");
     expect(screen.queryByText("Beta", { selector: ".rv-tag *, .rv-tag" })).toBeNull();
+  });
+  it("asks for options and keeps the names of what was chosen", async () => {
+    const onSearch = vi.fn();
+    const onChange = vi.fn();
+    const props = { label: "Teams", chosen: [{ value: "z", label: "Zeta" }], onChange, onSearch, options: [], values: ["z"] };
+    const { rerender } = show(<MultiSelect {...props} loading />);
+    const input = screen.getByRole("combobox", { name: "Teams" });
+    await userEvent.click(input);
+    expect(onSearch.mock.calls).toEqual([[""]]);
+    expect(screen.getByText("Zeta")).toBeInTheDocument();
+    expect(screen.getByRole("option")).toHaveTextContent("Loading");
+    await userEvent.type(input, "x");
+    expect(onSearch).toHaveBeenLastCalledWith("x");
+    // What the server finds is shown, also when the name does not have the text.
+    rerender(<MultiSelect {...props} options={[{ value: "a", label: "Alfa" }]} />);
+    await userEvent.click(screen.getByRole("option", { name: "Alfa" }));
+    expect(onChange).toHaveBeenCalledWith(["z", "a"]);
+    expect(onSearch).toHaveBeenLastCalledWith("");
+  });
+});
+
+describe("something that runs", () => {
+  it("gives a gauge the colour of its value, and a dash without one", () => {
+    const { container, rerender } = show(<Gauge dangerFrom={85} label="Processor" max={100} text="72 °C" value={72} warningFrom={70} />);
+    expect(screen.getByText("72 °C")).toBeInTheDocument();
+    expect(container.querySelector(".rv-gauge")).toHaveClass("is-warning");
+    expect(container.querySelector(".rv-gauge-needle").style.transform).toBe("rotate(129.6deg)");
+    rerender(<Gauge label="Processor" max={100} value={null} />);
+    expect(screen.getByText("–")).toBeInTheDocument();
+    expect(container.querySelector(".rv-gauge-needle")).toBeNull();
+  });
+  it("lets you choose the load of a ship, and says all about it", async () => {
+    const onClick = vi.fn();
+    show(<Sea label="Machines"><Ship flag title="Office"><ShipLoad checked={false} icon="mail" label="Mail on Office, runs" onClick={onClick} title="Mail" /><ShipLoad icon="key" label="Only a picture" title="Key" /></Ship></Sea>);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Mail on Office, runs" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  });
+  it("shows the same ships from the side", () => {
+    const { container } = show(<Sea label="Machines" view="side"><Ship flag footer="46 °C" title="Office"><ShipLoad icon="mail" label="Mail" title="Mail" /></Ship></Sea>);
+    expect(screen.getByText("Office")).toBeInTheDocument();
+    expect(screen.getByText("Mail")).toBeInTheDocument();
+    expect(container.querySelector(".rv-ship-flag")).not.toBeNull();
+    expect(container.querySelector(".rv-ship-bow")).toBeNull();
+  });
+  it("says what a ship is doing, with its menu, from both sides", () => {
+    [false, true].forEach(side => {
+      const { unmount } = show(<Sea label="Machines" view={side ? "side" : "top"}><Ship actions={<button type="button">Menu</button>} footer="Planning" large status="Healthy" title="Office"><ShipPart icon="mail" note="Sends the mail" status="Ready" title="Mail">12 sent</ShipPart></Ship></Sea>);
+      expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+      expect(screen.getByText("Planning")).toHaveClass("rv-ship-foot");
+      expect(screen.getByText("Healthy")).toHaveClass("rv-status");
+      expect(screen.getByRole("group", { name: "Mail" })).toHaveTextContent("Sends the mail");
+      expect(screen.getByText("12 sent")).toBeInTheDocument();
+      unmount();
+    });
+  });
+  it("draws a line for every link whose ends are there", () => {
+    const links = [{ from: "a", to: "b-mail" }, { from: "a", to: "gone" }];
+    const { container } = show(<Sea label="Machines" links={links}><Ship id="a" title="A" /><Ship id="b" title="B"><ShipLoad icon="mail" id="b-mail" label="Mail" title="Mail" /></Ship></Sea>);
+    expect(container.querySelectorAll(".rv-sea-lines path")).toHaveLength(1);
+  });
+  it("runs lines under a row of ships, over it from the side, and behind ships below each other", () => {
+    const [a, b, low] = [{ x: 0, y: 40, w: 100, h: 60 }, { x: 200, y: 20, w: 100, h: 100 }, { x: 0, y: 200, w: 100, h: 60 }];
+    const to = { ship: b, at: { x: 210, y: 30, w: 40, h: 20 } };
+    const tie = ship => ({ from: { ship, at: ship }, to, lane: 0, intent: "positive" });
+    expect(linesOf(false, 1, [a, b, low])([tie(a)])[0]).toMatchObject({ d: "M50 100V122Q50 130 58 130H222Q230 130 230 122V120", behind: false });
+    expect(linesOf(true, 1, [a, b, low])([tie(a)])[0].d).toBe("M50 40V18Q50 10 58 10H222Q230 10 230 18V30");
+    expect(linesOf(false, 1, [a, b, low])([tie(low)])[0]).toMatchObject({ d: "M50 230L230 70", behind: true });
+  });
+  it("writes a round scale in even steps, with the value on the dial", () => {
+    expect(scaleOf(20, 95)).toEqual([20, 40, 60, 80]);
+    expect(scaleOf(0, 5)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(scaleOf(5, 5)).toEqual([]);
+    const { container } = show(<Gauge dangerFrom={85} label="Processor" max={100} round text="50 °C" value={50} warningFrom={70} />);
+    expect(screen.getByText("50 °C")).toBeInTheDocument();
+    expect(container.querySelector(".rv-gauge-needle").style.transform).toBe("rotate(0deg)");
+  });
+  it("turns only while it is busy", () => {
+    const { container, rerender } = show(<ActivityRow busy icon="download" status="Working" title="Importer" />);
+    expect(container.querySelector(".rv-activity-row")).toHaveClass("is-busy");
+    rerender(<ActivityRow icon="download" status="Ready" title="Importer" />);
+    expect(container.querySelector(".rv-activity-row")).not.toHaveClass("is-busy");
   });
 });
 

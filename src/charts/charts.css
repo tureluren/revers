@@ -9,6 +9,8 @@
 .rv-line { fill: none; stroke: currentColor; stroke-linejoin: round; stroke-width: 3; }
 .rv-band { fill: currentColor; opacity: 0.2; }
 .rv-point { fill: currentColor; }
+.rv-live-ring { fill: none; stroke: currentColor; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: rv-live 2.4s ease-out infinite; }
+@keyframes rv-live { from { opacity: 0.8; transform: scale(1); } 70%, to { opacity: 0; transform: scale(3.2); } }
 .rv-cursor { stroke: var(--rv-fg); stroke-width: 1.5; }
 .rv-cursor-dot { fill: #fff; stroke: var(--rv-ink); stroke-width: 2; }
 .rv-readout { position: absolute; top: 8px; z-index: 5; display: grid; gap: 4px; padding: 8px 12px; border-radius: 9px; background: #fff; box-shadow: 0 6px 20px rgb(10 8 40 / 0.25); color: var(--rv-ink); font-size: var(--rv-size-small); font-weight: 600; pointer-events: none; white-space: nowrap; }
@@ -36,8 +38,8 @@
 .rv-result { position: relative; display: block; }
 .rv-result::before { content: ""; position: absolute; top: 50%; right: 0; left: 0; height: 3px; margin-top: -1px; background: var(--rv-idle); }
 .rv-result > span { position: absolute; right: 0; left: 0; }
-.rv-result.is-win > span { bottom: 50%; border-radius: 6px 6px 0 0; background: var(--rv-first); }
-.rv-result.is-loss > span { top: 50%; border-radius: 0 0 6px 6px; background: var(--rv-second); }
+.rv-result.is-win > span { bottom: 50%; border-radius: 6px 6px 0 0; background: var(--rv-gain); }
+.rv-result.is-loss > span { top: 50%; border-radius: 0 0 6px 6px; background: var(--rv-loss); }
 .rv-result.is-draw > span { top: 50%; background: var(--rv-idle); }
 .rv-bar-label { display: block; overflow: hidden; padding-top: 6px; font-size: var(--rv-size-small); font-weight: 700; }
 .rv-ratingbar { display: flex; flex-direction: column; justify-content: flex-end; }
@@ -138,3 +140,5 @@
 .rv-margins small { display: block; padding-top: 4px; color: var(--rv-muted); font-size: var(--rv-size-small); }
 .rv-margin-key { display: flex; align-items: center; gap: 8px; color: var(--rv-muted); font-size: var(--rv-size-small); }
 .rv-margin-key i { width: 2px; height: 16px; background: var(--rv-muted); }
+
+@media (prefers-reduced-motion: reduce) { .rv-root .rv-live-ring { animation: none !important; } }

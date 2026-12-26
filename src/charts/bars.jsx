@@ -66,7 +66,7 @@ export const Compare = ({ items, names, className, id, style }) => {
 //   note :: Node | Undefined
 // }
 
-// One bar for every match: up is won, down is lost.
+// One bar for every match: up is won and green, down is lost and red.
 // ResultBars :: ResultBarsProps -> ReactElement
 export const ResultBars = ({ label, items, height = 120, onSelect, note, className, id, style }) => {
   const { messages } = useRevers();
@@ -86,7 +86,7 @@ export const ResultBars = ({ label, items, height = 120, onSelect, note, classNa
           );
         })}
       </ol>
-      <Legend items={[{ label: messages.won, color: "var(--rv-first)" }, { label: messages.lost, color: "var(--rv-second)" }, { label: messages.drawn, color: "var(--rv-idle)" }]}>{note}</Legend>
+      <Legend items={[{ label: messages.won, color: "var(--rv-gain)" }, { label: messages.lost, color: "var(--rv-loss)" }, { label: messages.drawn, color: "var(--rv-idle)" }]}>{note}</Legend>
     </div>
   );
 };

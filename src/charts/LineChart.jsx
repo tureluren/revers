@@ -55,6 +55,8 @@ import { Legend } from "./Legend.jsx";
 //   lines :: [ChartLine] | Undefined,
 //   -- The last value of every line at the right edge.
 //   endLabels :: Boolean | Undefined,
+//   -- New points keep coming: the last one of every line pulses.
+//   live :: Boolean | Undefined,
 //   -- Left out: as soon as there are two lines.
 //   legend :: Boolean | Undefined,
 //   -- A press on the chart, with the x of the nearest point.
@@ -129,7 +131,7 @@ const spread = (labels, bottom) => {
 
 // Lines over time or over a number, with a cursor for the mouse and the arrow keys.
 // LineChart :: LineChartProps -> ReactElement
-export const LineChart = ({ label, series, xScale = "number", height = 300, formatX, formatY, formatCursor, xDomain, yDomain, xTicks, lines = [], endLabels, legend, onSelect, className, id, style }) => {
+export const LineChart = ({ label, series, xScale = "number", height = 300, formatX, formatY, formatCursor, xDomain, yDomain, xTicks, lines = [], endLabels, live, legend, onSelect, className, id, style }) => {
   const { locale } = useRevers();
   const number = useNumber();
   const [ref, width] = useWidth(640);
@@ -251,6 +253,7 @@ export const LineChart = ({ label, series, xScale = "number", height = 300, form
                   </>
                 ) : null}
                 {s.shape === "dots" ? null : <path className="rv-line" d={pathOf(places, step)} strokeDasharray={s.dashed ? "6 6" : undefined} />}
+                {live ? places.slice(-1).map((p, n) => (p ? <g className="rv-live" key={n}><circle className="rv-live-ring" cx={p.x} cy={p.y} r={5} /><circle className="rv-point" cx={p.x} cy={p.y} r={5} /></g> : null)) : null}
                 {s.shape === "dots" || s.marked ? places.map((p, n) => (p ? <circle className="rv-point" cx={p.x} cy={p.y} key={n} r={s.shape === "dots" ? 4.5 : 4} /> : null)) : null}
               </g>
             );

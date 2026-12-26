@@ -113,6 +113,7 @@ const GAP = 8;
 const UNPLACED = { position: "fixed", top: 0, left: 0, visibility: "hidden" };
 
 // Places a floating element next to its anchor and keeps it inside the window.
+// Its stylesheet gets the width of the anchor as `--rv-anchor-width`.
 // useFloating :: (Boolean, { current :: Element | Null }, { current :: Element | Null }, Placement) -> Style
 export const useFloating = (open, anchor, floating, placement) => {
   const [style, setStyle] = useState(UNPLACED);
@@ -129,6 +130,7 @@ export const useFloating = (open, anchor, floating, placement) => {
       const top = placement === "top" ? (fitsAbove || !fitsBelow ? above : below) : (fitsBelow || !fitsAbove ? below : above);
       const left = placement === "bottom-start" ? a.left : placement === "bottom-end" ? a.right - f.width : a.left + a.width / 2 - f.width / 2;
       setStyle({
+        "--rv-anchor-width": a.width + "px",
         position: "fixed",
         top: Math.max(GAP, Math.min(top, window.innerHeight - f.height - GAP)),
         left: Math.max(GAP, Math.min(left, window.innerWidth - f.width - GAP))
@@ -137,12 +139,33 @@ export const useFloating = (open, anchor, floating, placement) => {
     place();
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    if (anchor.current) sizes?.observe(anchor.current);
+    if (floating.current) sizes?.observe(floating.current);
     return () => {
+      sizes?.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
   }, [open, anchor, floating, placement]);
   return style;
+};
+
+// lift :: Any -> ()
+const lift = element => {
+  if (typeof element?.showPopover !== "function") return;
+  element.setAttribute("popover", "manual");
+  element.showPopover();
+};
+
+// Lifts an open element above the whole page, so no box around it can cut it off.
+// It keeps its place in the document. Without browser support nothing changes.
+// useTopLayer :: (Boolean, { current :: Element | Null }) -> ()
+export const useTopLayer = (open, ref) => {
+  useLayoutEffect(() => {
+    if (open) lift(ref.current);
+    return undefined;
+  }, [open, ref]);
 };
 
 // Calls back when the element comes near the visible part of the page.

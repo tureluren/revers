@@ -134,6 +134,8 @@ export interface LineChartProps extends BaseProps {
   lines?: ChartLine[];
   /** The last value of every line at the right edge. */
   endLabels?: boolean;
+  /** New points keep coming: the last one of every line pulses. */
+  live?: boolean;
   /** Left out: as soon as there are two lines. */
   legend?: boolean;
   /** A press on the chart, with the x of the nearest point. */
@@ -437,6 +439,8 @@ export interface IconButtonProps extends BaseProps {
   size?: Size;
   loading?: boolean;
   disabled?: boolean;
+  /** Why the button is off. It shows on hover and switches the button off. */
+  disabledReason?: string;
   pressed?: boolean;
   href?: string;
   onClick?: (event: MouseEvent) => void;
@@ -446,6 +450,12 @@ export interface MultiSelectProps extends BaseProps {
   label: string;
   hideLabel?: boolean;
   options: Option[];
+  /** For options from a server: gets what is typed, and an empty text when the list opens. `options` is then shown as it is. */
+  onSearch?: (value: string) => void;
+  /** The options are on their way. */
+  loading?: boolean;
+  /** The names of chosen values that are not in `options` now. */
+  chosen?: Option[];
   values: string[];
   onChange: (value: string[]) => void;
   placeholder?: string;
@@ -783,6 +793,8 @@ export interface Notice {
   icon?: IconName;
   /** Where to solve it. */
   href?: string;
+  /** A button that solves it right here.  With `href` the words still lead to the page. */
+  action?: ReactNode;
 }
 
 export interface NoticeListProps extends BaseProps {
@@ -791,6 +803,8 @@ export interface NoticeListProps extends BaseProps {
   items: Notice[];
   /** Without items: that all is well. */
   empty?: ReactNode;
+  /** Each notice on its own soft tile, for a list that is a block of its own on the page. */
+  tiles?: boolean;
 }
 
 export interface TooltipProps extends BaseProps {
@@ -891,6 +905,28 @@ export interface ToasterProps {
   children?: ReactNode;
 }
 
+export interface ActivityListProps extends BaseProps {
+  /** What these have in common. */
+  title?: ReactNode;
+  children: ReactNode;
+}
+
+export interface ActivityRowProps extends BaseProps {
+  title: string;
+  icon: IconName;
+  /** In a few words, for example "Working" or "Stopped". */
+  status: ReactNode;
+  intent?: Intent;
+  /** It is working on something right now: a light runs along the line. */
+  busy?: boolean;
+  /** Quietly next to the title. */
+  note?: ReactNode;
+  /** At the end of the line: a `Menu` or an icon button. */
+  actions?: ReactNode;
+  /** Below the line, for the few that have more to say. */
+  children?: ReactNode;
+}
+
 export interface BigNumberProps extends BaseProps {
   label?: ReactNode;
   value: ReactNode;
@@ -936,6 +972,31 @@ export interface ChangeBadgeProps extends BaseProps {
 export interface FormGuideProps extends BaseProps {
   /** The newest one last. */
   results: Result[];
+}
+
+export interface GaugeProps extends BaseProps {
+  label: string;
+  /** `null` has not been measured. */
+  value: number | null;
+  /** How the number is written, for example "54 °C". */
+  text?: string;
+  min?: number;
+  max: number;
+  /** From here on it is yellow. */
+  warningFrom?: number;
+  /** From here on it is red. */
+  dangerFrom?: number;
+  /** Small, below the label. */
+  note?: ReactNode;
+  /** A round instrument with a scale, as on the dashboard of a boat. Goes in an `InstrumentPanel`. */
+  round?: boolean;
+}
+
+export interface InstrumentPanelProps extends BaseProps {
+  /** What it measures, for screen readers. */
+  label: string;
+  /** Round `Gauge`s. */
+  children: ReactNode;
 }
 
 export interface PlayerMarkerProps extends BaseProps {
@@ -987,6 +1048,83 @@ export interface ScoreboardProps extends BaseProps {
   children?: ReactNode;
 }
 
+export type SeaView = "top" | "side";
+
+/** -- A line between two things in the sea, by the `id` of a `Ship` or a `ShipLoad`. */
+export interface SeaLink {
+  from: string;
+  to: string;
+  /** "negative" is broken: red and dashed. */
+  intent?: Intent;
+}
+
+export interface SeaProps extends BaseProps {
+  /** What sails here, for screen readers. */
+  label: string;
+  /** How you look at them: from above (the default), or from the side. */
+  view?: SeaView;
+  /** What is connected. An `id` that is not there is left out. Decoration: say it in the labels too. */
+  links?: SeaLink[];
+  /** `Ship`s, and `ShipLoad`s that are not on board of one. */
+  children: ReactNode;
+}
+
+export interface ShipProps extends BaseProps {
+  /** Its name; may hold a link. */
+  title: ReactNode;
+  /** How it is doing, in a word or two, next to a dot in the colour of `intent`. */
+  status?: ReactNode;
+  /** "neutral" lies still: nothing is known about it. */
+  intent?: Intent;
+  /** The one that leads the fleet: a star, or from the side a flag. */
+  flag?: boolean;
+  /** What the star or flag means, for screen readers and the mouse. */
+  flagLabel?: string;
+  /** It is working: it leaves a wake, or from the side there is smoke. */
+  busy?: boolean;
+  /** In the header: a `Menu` or an icon button. */
+  actions?: ReactNode;
+  /** What it does now and what it measures. */
+  footer?: ReactNode;
+  /** One ship that tells everything, as wide as its place. Holds `ShipPart`s. */
+  large?: boolean;
+  /** `ShipLoad`s, on deck. */
+  children?: ReactNode;
+}
+
+export interface ShipLoadProps extends BaseProps {
+  title: string;
+  icon: IconName;
+  /** Small, after the title. */
+  note?: ReactNode;
+  intent?: Intent;
+  busy?: boolean;
+  /** All of it, for screen readers and as a tooltip. */
+  label: string;
+  /** With this it can be chosen, like a checkbox. */
+  checked?: boolean;
+  /** Without this it is only a picture. */
+  onClick?: () => void;
+}
+
+export interface ShipPartProps extends BaseProps {
+  title: string;
+  icon: IconName;
+  /** What it is, or where: one quiet line. */
+  note?: ReactNode;
+  /** In a few words, for example "Working" or "Stopped". */
+  status: ReactNode;
+  intent?: Intent;
+  /** It is working on something right now: a light runs along its edge. */
+  busy?: boolean;
+  /** Twice as wide, for the few that have more to say. */
+  wide?: boolean;
+  /** In its corner: a `Menu` or an icon button. */
+  actions?: ReactNode;
+  /** Below: numbers, or what is wrong. */
+  children?: ReactNode;
+}
+
 export interface TagProps extends BaseProps {
   intent?: Intent;
   /** On its own colour. Only for the one label nobody may miss. */
@@ -1015,7 +1153,7 @@ export interface IconProps extends BaseProps {
 }
 
 /** Generated by scripts/icons.mjs from Lucide (ISC license, see THIRD-PARTY.md), with a few of our own. */
-export type IconName = "activity" | "archive" | "arrow-left" | "arrow-left-right" | "arrow-right" | "bandage" | "bell" | "bike" | "book-open" | "cake" | "calendar" | "cards" | "chart-column" | "chart-line" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-dot" | "circle-x" | "clipboard" | "clock" | "cloud" | "cloud-fog" | "cloud-lightning" | "cloud-rain" | "cloud-snow" | "cloud-sun" | "coach" | "coins" | "columns-2" | "copy" | "crown" | "database" | "download" | "ellipsis" | "euro" | "external-link" | "eye" | "flag" | "flask-conical" | "football" | "funnel" | "funnel-x" | "gauge" | "git-branch" | "git-compare" | "globe" | "goal" | "hammer" | "history" | "house" | "import" | "inbox" | "info" | "key" | "landmark" | "layers" | "layout-dashboard" | "lightbulb" | "lock" | "log-in" | "log-out" | "mail" | "map-pin" | "medal" | "menu" | "minus" | "moon" | "mountain" | "network" | "pause" | "pencil" | "percent" | "person-running" | "plane" | "play" | "plus" | "power" | "refresh-cw" | "repeat" | "rocket" | "rotate-ccw" | "route" | "save" | "scale" | "search" | "server" | "settings" | "shield" | "shirt" | "sliders-horizontal" | "square" | "standings" | "star" | "store" | "substitution" | "sun" | "swords" | "target" | "tennis-ball" | "terminal" | "thermometer" | "trash" | "trending-down" | "trending-up" | "trophy" | "undo-2" | "upload" | "user" | "user-x" | "users" | "warning" | "whistle" | "wind" | "x" | "zap";
+export type IconName = "activity" | "archive" | "arrow-left" | "arrow-left-right" | "arrow-right" | "bandage" | "bell" | "bike" | "book-open" | "cake" | "calendar" | "cards" | "chart-column" | "chart-line" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-dot" | "circle-x" | "clipboard" | "clock" | "cloud" | "cloud-fog" | "cloud-lightning" | "cloud-rain" | "cloud-snow" | "cloud-sun" | "coach" | "coins" | "columns-2" | "copy" | "crown" | "database" | "download" | "ellipsis" | "euro" | "external-link" | "eye" | "flag" | "flask-conical" | "football" | "funnel" | "funnel-x" | "gauge" | "git-branch" | "git-compare" | "globe" | "goal" | "hammer" | "history" | "house" | "import" | "inbox" | "info" | "key" | "landmark" | "layers" | "layout-dashboard" | "lightbulb" | "lock" | "log-in" | "log-out" | "mail" | "map-pin" | "medal" | "menu" | "minus" | "moon" | "mountain" | "network" | "pause" | "pencil" | "percent" | "person-running" | "plane" | "play" | "plus" | "power" | "refresh-cw" | "repeat" | "rocket" | "rotate-ccw" | "route" | "save" | "scale" | "search" | "server" | "settings" | "shield" | "ship" | "shirt" | "sliders-horizontal" | "square" | "standings" | "star" | "store" | "substitution" | "sun" | "swords" | "target" | "tennis-ball" | "terminal" | "thermometer" | "trash" | "trending-down" | "trending-up" | "trophy" | "undo-2" | "upload" | "user" | "user-x" | "users" | "warning" | "whistle" | "wind" | "x" | "zap";
 
 export interface AppShellProps extends BaseProps {
   /** Usually a `SideMenu`. On a small screen it opens over the page. */
@@ -1795,6 +1933,33 @@ export declare const BigNumber: (props: BigNumberProps) => ReactElement;
 /** A row of facts. */
 export declare const Stat: (props: StatProps) => ReactElement;
 
+/** The colour that goes with a value; without limits no judgement. */
+export declare const levelOf: (value: number, warningFrom?: number, dangerFrom?: number) => Intent;
+
+/** A dial with a needle, for something that is measured all the time. The needle moves along with the value. */
+export declare const Gauge: (props: GaugeProps) => ReactElement;
+
+/** The dashboard of a boat: round instruments side by side in one plate. */
+export declare const InstrumentPanel: (props: InstrumentPanelProps) => ReactElement;
+
+/** Things that run, one line each, on one quiet plane. Holds `ActivityRow`s. */
+export declare const ActivityList: (props: ActivityListProps) => ReactElement;
+
+/** Something that runs, and what it is doing now. */
+export declare const ActivityRow: (props: ActivityRowProps) => ReactElement;
+
+/** Ships: machines, what they carry, and what connects them. From above they point up on a small screen instead of to the right. */
+export declare const Sea: (props: SeaProps) => ReactElement;
+
+/** A machine as a ship, with what it runs on deck. Seen the way its `Sea` says. */
+export declare const Ship: (props: ShipProps) => ReactElement;
+
+/** One part of the load: a container on deck. */
+export declare const ShipLoad: (props: ShipLoadProps) => ReactElement;
+
+/** One part on the deck of a large `Ship`, with all there is to know about it. */
+export declare const ShipPart: (props: ShipPartProps) => ReactElement;
+
 /** A change, with a sign as well as a colour. */
 export declare const ChangeBadge: (props: ChangeBadgeProps) => ReactElement;
 
@@ -1831,7 +1996,7 @@ export declare const Legend: (props: LegendProps) => ReactElement;
 /** Two parties next to each other. The bar divides the total. */
 export declare const Compare: (props: CompareProps) => ReactElement;
 
-/** One bar for every match: up is won, down is lost. */
+/** One bar for every match: up is won and green, down is lost and red. */
 export declare const ResultBars: (props: ResultBarsProps) => ReactElement;
 
 /** A rating for every match, with the best ones in yellow. */

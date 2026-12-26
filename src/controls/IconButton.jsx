@@ -10,6 +10,8 @@ import { Button } from "./Button.jsx";
 //   size :: Size | Undefined,
 //   loading :: Boolean | Undefined,
 //   disabled :: Boolean | Undefined,
+//   -- Why the button is off. It shows on hover and switches the button off.
+//   disabledReason :: String | Undefined,
 //   pressed :: Boolean | Undefined,
 //   href :: String | Undefined,
 //   onClick :: (MouseEvent -> ()) | Undefined

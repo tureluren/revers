@@ -44,6 +44,9 @@ export * from "./feedback/LogView.jsx";
 
 export * from "./figures/Tag.jsx";
 export * from "./figures/BigNumber.jsx";
+export * from "./figures/Gauge.jsx";
+export * from "./figures/ActivityList.jsx";
+export * from "./figures/Ship.jsx";
 export * from "./figures/ChangeBadge.jsx";
 export { FormGuide } from "./figures/FormGuide.jsx";
 export * from "./figures/RatingBadge.jsx";

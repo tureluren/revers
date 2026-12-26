@@ -10,7 +10,7 @@ chart-line check chevron-down chevron-left chevron-right chevron-up chevrons-up-
 clock cloud-sun columns-2 copy crown database download ellipsis euro external-link eye flask-conical funnel funnel-x
 git-branch git-compare globe hammer history=timer-reset import inbox info key layers layout-dashboard lightbulb lock log-in
 log-out mail map-pin menu minus moon network pause pencil play plus power refresh-cw repeat rocket rotate-ccw route
-save search server settings shield sliders-horizontal square star store sun target terminal thermometer trash
+save search server settings shield ship sliders-horizontal square star store sun target terminal thermometer trash
 trending-down trending-up trophy undo-2 upload user users warning=triangle-exclamation-point x zap
 bandage cake cloud cloud-fog cloud-lightning cloud-rain cloud-snow coach=clipboard-list coins flag gauge goal house landmark
 medal mountain percent person-running plane scale shirt standings=list-ordered swords tennis-ball user-x whistle wind`.split(/\s+/).map(n => n.split("=")).map(([ours, theirs = ours]) => ({ ours, theirs }));
