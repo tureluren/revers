@@ -53,6 +53,10 @@ import { Spinner } from "../feedback/Progress.jsx";
 //   -- Every row is a link.
 //   rowHref :: (a -> String) | Undefined,
 //   selectedKey :: String | Undefined,
+//   -- The row that is open, with `renderOpen` below it. Open and close it in `onSelect`; `null` is none.
+//   openKey :: String | Null | Undefined,
+//   -- What an open row shows, over the full width: details, or a form.
+//   renderOpen :: (a -> Node) | Undefined,
 //   -- Rows with the same answer stand together below a heading, for example those of one day. Sorting works inside a group.
 //   groupBy :: (a -> String) | Undefined,
 //   -- What the heading says. Left out: the answer of `groupBy`.
@@ -68,6 +72,8 @@ import { Spinner } from "../feedback/Progress.jsx";
 //   fixed :: Boolean | Undefined,
 //   -- On a phone every row becomes this card instead.
 //   renderCard :: (a -> Node) | Undefined,
+//   -- A button of its own next to that card, for example a `FavoriteButton`. In the table it goes in a column.
+//   cardAction :: (a -> Node) | Undefined,
 //   -- There are more rows: they load when the end comes near.
 //   hasMore :: Boolean | Undefined,
 //   onMore :: (() -> ()) | Undefined,
@@ -112,9 +118,13 @@ export const groupRows = (rows, groupBy) => {
 export const nextSort = (sort, key) =>
   sort?.key !== key ? { key, descending: false } : sort.descending ? null : { key, descending: true };
 
+// A control inside a row does its own thing, and does not select the row.
+// onControl :: Event -> Boolean
+const onControl = event => event.target instanceof Element && event.target.closest("a, input, label, select, textarea, button:not(.rv-row-link)") !== null;
+
 // Sorts, selects, loads more, and becomes cards on a phone.
 // DataTable :: DataTableProps a -> ReactElement
-export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defaultSort = null, onSortChange, onSelect, rowHref, selectedKey, groupBy, groupLabel, sectionBy, sectionLabel, density, stickyHead, fixed, renderCard, hasMore = false, onMore, loadingMore = false, empty, className, id, style }) => {
+export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defaultSort = null, onSortChange, onSelect, rowHref, selectedKey, openKey, renderOpen, groupBy, groupLabel, sectionBy, sectionLabel, density, stickyHead, fixed, renderCard, cardAction, hasMore = false, onMore, loadingMore = false, empty, className, id, style }) => {
   const { messages, locale, link: Link } = useRevers();
   const columns = allColumns.filter(c => c.only === undefined || rows.some(c.only));
   const [order, setOrder] = useControlled(sort, defaultSort, onSortChange);
@@ -173,10 +183,11 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
                 const key = keyOf(row);
                 const card = renderCard(row);
                 return (
-                  <li key={key}>
+                  <li className={cardAction ? "has-action" : undefined} key={key}>
                     {rowHref ? <Link className="rv-card-row" href={rowHref(row)}>{card}</Link>
                       : onSelect ? <button aria-pressed={selectedKey === undefined ? undefined : key === selectedKey} className="rv-card-row" onClick={() => onSelect(row)} type="button">{card}</button>
                         : <div className="rv-card-row">{card}</div>}
+                    {cardAction ? cardAction(row) : null}
                   </li>
                 );
               })}
@@ -220,17 +231,21 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
             {groupBy ? <tr className="rv-table-group"><th scope="rowgroup"><div className="rv-group">{nameOf(group, inside)}</div></th></tr> : null}
             {inside.map(row => {
               const key = keyOf(row);
+              const open = renderOpen !== undefined && key === openKey;
               return (
-                <tr aria-selected={selectedKey === undefined ? undefined : key === selectedKey} key={key} onClick={onSelect ? () => onSelect(row) : undefined}>
-                  {columns.map(c => {
-                    const content = c.only === undefined || c.only(row) ? c.render(row) : null;
-                    // The name of the row is a real link or button, for the keyboard.
-                    const inside = c !== title ? content
-                      : rowHref ? <Link className="rv-row-link" href={rowHref(row)}>{content}</Link>
-                        : onSelect ? <button className="rv-row-link" type="button">{content}</button> : content;
-                    return c === title ? <th className={cellClass(c)} key={c.key} scope="row">{inside}</th> : <td className={cellClass(c)} key={c.key}>{inside}</td>;
-                  })}
-                </tr>
+                <Fragment key={key}>
+                  <tr aria-selected={selectedKey === undefined ? undefined : key === selectedKey} className={open ? "is-open" : undefined} onClick={onSelect ? event => { if (!onControl(event)) onSelect(row); } : undefined}>
+                    {columns.map(c => {
+                      const content = c.only === undefined || c.only(row) ? c.render(row) : null;
+                      // The name of the row is a real link or button, for the keyboard.
+                      const inside = c !== title ? content
+                        : rowHref ? <Link className="rv-row-link" href={rowHref(row)}>{content}</Link>
+                          : onSelect ? <button aria-expanded={renderOpen ? open : undefined} className="rv-row-link" type="button">{content}</button> : content;
+                      return c === title ? <th className={cellClass(c)} key={c.key} scope="row">{inside}</th> : <td className={cellClass(c)} key={c.key}>{inside}</td>;
+                    })}
+                  </tr>
+                  {open && renderOpen ? <tr className="rv-table-open"><td colSpan={columns.length}>{renderOpen(row)}</td></tr> : null}
+                </Fragment>
               );
             })}
           </tbody>

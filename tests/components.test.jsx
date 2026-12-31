@@ -1,8 +1,8 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, test, vi } from "vitest";
-import { ActivityRow, AppShell, Button, CheckboxGroup, ConfirmDialog, DataTable, Dialog, FilterBar, Gauge, Grid, GridItem, LineChart, Lineup, LoadState, MarginBar, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, ReversProvider, Sea, SetScores, Ship, ShipLoad, ShipPart, SideMenu, Standings, Surface, Toaster } from "../src/index.js";
+import { ActionBar, ActivityRow, AppShell, Button, CheckboxGroup, ConfirmDialog, Countdown, DataTable, DayCalendar, Dialog, DonutChart, FavoriteButton, Feed, FilterBar, Gauge, Grid, GridItem, LineChart, Lineup, LoadState, MarginBar, Mark, MiniBars, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, ReversProvider, Sea, SetScores, Ship, ShipLoad, ShipPart, SideMenu, LevelSlider, LevelTag, Standings, StateBars, StatusGrid, Surface, Switch, Toaster } from "../src/index.js";
 import { scaleOf } from "../src/figures/gaugeScale.js";
 import { linesOf } from "../src/figures/seaLines.js";
 import { show } from "./helpers.jsx";
@@ -89,6 +89,14 @@ describe("CheckboxGroup", () => {
 });
 
 describe("DataTable: groups and exceptions", () => {
+  test("an open row shows more below it, and says so", () => {
+    show(<DataTable columns={[{ key: "a", label: "A", render: r => r.a }]} label="t" onSelect={() => undefined} openKey="x" renderOpen={r => "more about " + r.a} rowKey={r => r.a} rows={[{ a: "x" }, { a: "y" }]} />);
+    expect(screen.getByText("more about x")).toBeTruthy();
+    expect(screen.queryByText("more about y")).toBeNull();
+    expect(screen.getByRole("button", { name: "x" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "y" }).getAttribute("aria-expanded")).toBe("false");
+  });
+
   const rows = [{ id: "a", day: "Monday", n: 2 }, { id: "b", day: "Tuesday", n: 1 }, { id: "c", day: "Monday", n: 1 }];
   const columns = [
     { key: "id", label: "Name", render: r => r.id },
@@ -237,6 +245,15 @@ describe("on a phone", () => {
     await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
   }));
+  it("puts a button of its own next to a card", withWidth(390, async () => {
+    const [change, select] = [vi.fn(), vi.fn()];
+    show(<DataTable cardAction={r => <FavoriteButton checked={false} label={"Favorite: " + r.name} onChange={change} />} columns={[{ key: "name", label: "Team", render: r => r.name }]} label="Teams" onSelect={select} renderCard={r => r.name} rowKey={r => r.name} rows={[{ name: "Ghent" }]} />);
+    const heart = screen.getByRole("button", { name: "Favorite: Ghent" });
+    expect(heart.closest(".rv-card-row")).toBeNull();
+    await userEvent.click(heart);
+    expect(change).toHaveBeenCalledWith(true);
+    expect(select).not.toHaveBeenCalled();
+  }));
   it("tucks the filters away, and lets the tabs scroll with the page", withWidth(390, async () => {
     show(<PageHeader navigation={<span>tabs</span>} title="List"><FilterBar tuck><input aria-label="Search" /></FilterBar></PageHeader>);
     expect(screen.queryByLabelText("Search")).toBeNull();
@@ -370,12 +387,28 @@ describe("something that runs", () => {
     expect(screen.getByText("–")).toBeInTheDocument();
     expect(container.querySelector(".rv-gauge-needle")).toBeNull();
   });
+  it("divides a ring, leaves out what is zero, and says it all", () => {
+    const { container, rerender } = show(<DonutChart label="Reports" note="ready" parts={[{ label: "ready", value: 75 }, { label: "lost", value: 0 }, { label: "waiting", value: 25, text: "25 left" }]} text="75 %" />);
+    expect(screen.getByRole("img", { name: /^Reports: ready 75\s?%, waiting 25 left$/ })).toBeInTheDocument();
+    expect(container.querySelectorAll("circle")).toHaveLength(2);
+    expect(screen.queryByText(/lost/)).toBeNull();
+    rerender(<DonutChart label="Reports" parts={[]} text="–" />);
+    expect(screen.getByRole("img", { name: "Reports" })).toBeInTheDocument();
+  });
   it("lets you choose the load of a ship, and says all about it", async () => {
     const onClick = vi.fn();
     show(<Sea label="Machines"><Ship flag title="Office"><ShipLoad checked={false} icon="mail" label="Mail on Office, runs" onClick={onClick} title="Mail" /><ShipLoad icon="key" label="Only a picture" title="Key" /></Ship></Sea>);
     await userEvent.click(screen.getByRole("checkbox", { name: "Mail on Office, runs" }));
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  });
+  it("does not let you choose load that something is being done to, and says so", async () => {
+    const onClick = vi.fn();
+    show(<Sea label="Machines"><Ship title="Office"><ShipLoad busy disabled icon="mail" label="Mail on Office, moving" note="moving" onClick={onClick} title="Mail" /></Ship><Ship large title="Garage"><ShipPart actions={<button type="button">Menu</button>} busy disabled icon="key" status="Stopping" title="Key" /></Ship></Sea>);
+    await userEvent.click(screen.getByRole("button", { name: "Mail on Office, moving" }));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Key" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Menu" })).toBeEnabled();
   });
   it("shows the same ships from the side", () => {
     const { container } = show(<Sea label="Machines" view="side"><Ship flag footer="46 °C" title="Office"><ShipLoad icon="mail" label="Mail" title="Mail" /></Ship></Sea>);
@@ -480,5 +513,195 @@ describe("Standings", () => {
     show(<Standings extra={[{ key: "strength", label: "Strength", render: () => "81" }]} label="League" rows={[{ id: "a", name: "A", rank: 1, won: 1, drawn: 0, lost: 0, goalsFor: 2, goalsAgainst: 0, points: 3 }]} />);
     const heads = screen.getAllByRole("columnheader").map(h => h.textContent);
     expect(heads.at(-2)).toContain("Strength");
+  });
+});
+
+describe("Countdown", () => {
+  it("runs along and stops at the end", () => {
+    vi.useFakeTimers({ now: 60_000 });
+    show(<Countdown from={0} label="Next draw" until={120_000} />);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+    expect(screen.getByText("1:00")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(90_000));
+    expect(screen.getByText("0:00")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+    vi.useRealTimers();
+  });
+});
+
+describe("Feed", () => {
+  it("slides a new line in, and stands still while you point at it", () => {
+    const one = { key: "1", title: "First" };
+    const two = { key: "2", title: "Second" };
+    const three = { key: "3", title: "Third" };
+    const { rerender } = render(<Feed items={[one]} label="Just in" />);
+    expect(screen.getByText("First").closest("li")).not.toHaveClass("is-new");
+    rerender(<Feed items={[two, one]} label="Just in" />);
+    expect(screen.getByText("Second").closest("li")).toHaveClass("is-new");
+    fireEvent.pointerEnter(screen.getByRole("list"));
+    rerender(<Feed items={[three, two]} label="Just in" />);
+    expect(screen.queryByText("Third")).toBeNull();
+    fireEvent.pointerLeave(screen.getByRole("list"));
+    expect(screen.getByText("Third")).toBeInTheDocument();
+  });
+});
+
+describe("Feed with links", () => {
+  it("leads on from a title that has a page", () => {
+    show(<Feed items={[{ key: "1", title: "First", href: "/jobs/1" }, { key: "2", title: "Second" }]} label="Just in" />);
+    expect(screen.getByRole("link", { name: "First" })).toHaveAttribute("href", "/jobs/1");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+});
+
+describe("Mark", () => {
+  it("has the colour it is given, and a name when nothing else says it", () => {
+    show(<><Mark color={9} icon="coins" label="Odds" /><Mark color={2} icon="users" /></>);
+    expect(screen.getByRole("img", { name: "Odds" }).parentElement.style.getPropertyValue("--rv-mark")).toBe("var(--rv-share-1)");
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+  });
+});
+
+describe("StateBars", () => {
+  it("names every bar with its states, and opens one that holds something", () => {
+    const onSelect = vi.fn();
+    show(<StateBars bars={[{ key: "a", name: "8:00", values: { ok: 2, late: 1 } }, { key: "b", name: "9:00", values: {}, shaded: true }]} emptyLabel="nothing" label="Orders" marker={{ at: 1, label: "now" }} onSelect={onSelect} parts={[{ id: "ok", label: "Ready", color: "green" }, { id: "late", label: "Late", color: "red" }]} shadedLabel="closed" />);
+    fireEvent.click(screen.getByRole("button", { name: "8:00, Ready: 2, Late: 1" }));
+    expect(onSelect).toHaveBeenCalledWith("a");
+    expect(screen.getByRole("button", { name: "9:00, nothing, closed" })).toBeDisabled();
+  });
+});
+
+describe("DayCalendar", () => {
+  it("shows a square per day, says what is there, and opens a day", () => {
+    const onSelect = vi.fn();
+    const { container } = render(<DayCalendar days={[{ day: "2026-01-02", share: 0.5, text: "half" }, { day: "2025-12-31", share: 1, text: "all" }]} from="2025-12-30" label="Data" onSelect={onSelect} scale={["none", "all"]} to="2026-01-02" />);
+    expect([...container.querySelectorAll("rect")].map(r => [r.getAttribute("data-day"), r.getAttribute("class")])).toEqual([["2026-01-01", "is-none"], ["2026-01-02", "is-step-2"], ["2025-12-30", "is-none"], ["2025-12-31", "is-step-4"]]);
+    const frame = screen.getByRole("application", { name: "Data" });
+    fireEvent.keyDown(frame, { key: "ArrowUp" });
+    expect(container.textContent).toContain("half");
+    fireEvent.keyDown(frame, { key: "Enter" });
+    fireEvent.click(container.querySelector("[data-day='2025-12-31']"));
+    // A day without data does not open.
+    fireEvent.click(container.querySelector("[data-day='2026-01-01']"));
+    expect(onSelect.mock.calls).toEqual([["2026-01-02"], ["2025-12-31"]]);
+  });
+});
+
+describe("MiniBars that were switched off", () => {
+  it("shades an hour without a measurement and says so", () => {
+    const { container } = render(<MiniBars label="Pages" names={["a", "b", "c"]} off={[true, true, false]} offLabel="switched off" values={[0, 3, 0]} />);
+    const bars = container.querySelectorAll(".rv-minibars > span");
+    expect([...bars].map(b => b.className)).toEqual(["is-off", "", ""]);
+    fireEvent.pointerEnter(bars[0]);
+    expect(container.textContent).toContain("switched off");
+  });
+});
+
+describe("MiniBars", () => {
+  it("tells what a bar is when you point at it", () => {
+    show(<MiniBars aside="12 in all" axis={["noon", "now"]} caption="Visitors per hour" label="Visitors" names={["12:00 – 13:00", "13:00 – 14:00"]} values={[5, 7]} />);
+    expect(screen.getByText("Visitors per hour")).toBeInTheDocument();
+    expect(screen.queryByText("13:00 – 14:00")).toBeNull();
+    fireEvent.pointerEnter(screen.getByRole("img", { name: "Visitors" }).children[1]);
+    expect(screen.getByText("13:00 – 14:00").textContent).toBe("13:00 – 14:007");
+  });
+});
+
+describe("Switch", () => {
+  it("tells the pointer what it does", () => {
+    const change = vi.fn();
+    show(<Switch checked label="Live" onChange={change} title="Off: nothing comes in" />);
+    expect(screen.getByTitle("Off: nothing comes in")).toHaveTextContent("Live");
+    fireEvent.click(screen.getByRole("switch", { name: "Live" }));
+    expect(change).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("StatusGrid", () => {
+  it("scrolls in its own frame, and asks for more at the end", () => {
+    const seen = [];
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { seen.push(callback); }
+      observe() { return undefined; }
+      disconnect() { return undefined; }
+    });
+    const onMore = vi.fn();
+    show(<StatusGrid columns={[{ key: "a", label: "Scores" }]} corner="Day" hasMore label="Is it in" maxHeight={200} onMore={onMore} rows={[{ key: "1", label: "Monday", cells: {} }]} />);
+    expect(screen.getByRole("region", { name: "Is it in" })).toHaveAttribute("tabindex", "0");
+    seen[seen.length - 1]([{ isIntersecting: true }]);
+    expect(onMore).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("tells the whole story of a cell, and links only where there is more", () => {
+    const columns = [{ key: "a", label: "Scores", short: "Sc." }, { key: "b", label: "Photos" }];
+    const rows = [{ key: "1", label: "Monday", current: true, cells: { a: { text: "6 to go", short: "6", intent: "info", share: 0.5, title: "6 of 12", href: "/a" }, b: { text: "✓", intent: "positive", title: "all 12" } } }, { key: "2", label: "Sunday", href: "/sunday", cells: {} }];
+    show(<StatusGrid columns={columns} corner="Day" label="Is it in" rows={rows} />);
+    expect(screen.getByRole("link", { name: "Monday, Scores: 6 of 12" })).toHaveAttribute("href", "/a");
+    expect(screen.getByText("Monday, Photos: all 12")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /^Monday/ })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "Sunday" })).toHaveAttribute("href", "/sunday");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+  });
+});
+
+describe("ActionBar", () => {
+  it("says what waits, with the buttons next to it", () => {
+    const save = vi.fn();
+    show(<ActionBar actions={<Button onClick={save}>Save</Button>}>2 changes</ActionBar>);
+    fireEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Save" }));
+    expect(save).toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toContain("2 changes");
+  });
+});
+
+describe("FavoriteButton", () => {
+  test("says whether it is on, and does not select the row it is in", () => {
+    const change = vi.fn();
+    const select = vi.fn();
+    const columns = [{ key: "name", label: "Team", render: r => r.name }, { key: "favorite", label: "", render: r => <FavoriteButton checked={r.on} label={"Favorite: " + r.name} onChange={on => change(r.name, on)} /> }];
+    show(<DataTable columns={columns} label="Teams" onSelect={select} rowKey={r => r.name} rows={[{ name: "Ghent", on: true }, { name: "Bruges", on: false }]} />);
+    expect(screen.getByLabelText("Favorite: Ghent")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByLabelText("Favorite: Ghent"));
+    fireEvent.click(screen.getByLabelText("Favorite: Bruges"));
+    expect(change.mock.calls).toEqual([["Ghent", false], ["Bruges", true]]);
+    expect(select).not.toHaveBeenCalled();
+  });
+});
+
+describe("LevelSlider", () => {
+  it("shows a level to read in the colour of the slider", () => {
+    show(<LevelTag levels={["low", "normal", "high"]} value={3} />);
+    expect(screen.getByText("high")).toHaveClass("is-hot");
+  });
+
+  it("keeps its name for a screen reader on one line", () => {
+    show(<LevelSlider compact label="Scores" levels={["low", "normal", "high"]} onChange={vi.fn()} value={3} />);
+    expect(screen.getByLabelText("Scores").getAttribute("aria-valuetext")).toBe("high");
+    expect(screen.getAllByText("high")).toHaveLength(1);
+  });
+
+  it("says the name of the level, and moves with the keyboard", () => {
+    const change = vi.fn();
+    show(<LevelSlider label="Scores" levels={["low", "normal", "high"]} onChange={change} value={2} />);
+    const slider = screen.getByRole("slider", { name: /^Scores/ });
+    expect(slider).toHaveAttribute("aria-valuetext", "normal");
+    expect(slider).toHaveAttribute("max", "3");
+    fireEvent.change(slider, { target: { value: "3" } });
+    expect(change).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("DataTable with controls", () => {
+  it("keeps a click on a control for that control", async () => {
+    const onSelect = vi.fn();
+    const onChange = vi.fn();
+    show(<DataTable columns={[{ key: "a", label: "Name", render: r => r.id }, { key: "b", label: "On", render: () => <Switch aria-label="On" checked={false} onChange={onChange} /> }]} label="Rows" onSelect={onSelect} rowKey={r => r.id} rows={[{ id: "one" }]} />);
+    await userEvent.click(screen.getByRole("switch", { name: "On" }));
+    expect(onChange).toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "one" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 });

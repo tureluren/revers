@@ -22,6 +22,7 @@
   --rv-pink: #ffb8d6;
   --rv-green: #36c48c;
   --rv-red: #ff8a7a;
+  --rv-orange: #ff9d3c;
   --rv-ink: #17143d;
   --rv-blue: #2d37d6;
   --rv-lilac: #cdd0ff;
@@ -30,6 +31,9 @@
   --rv-second: var(--rv-pink);
   --rv-gain: var(--rv-green);
   --rv-loss: var(--rv-red);
+  /* What someone should look at. Yellow stays for what you press and what you chose. */
+  --rv-warning: var(--rv-orange);
+  --rv-info: #7a7fff;
 
   --rv-font: "Revers Saira", "Saira", system-ui, sans-serif;
   --rv-radius: 10px;
@@ -89,7 +93,7 @@
   --rv-field: #fff;
   --rv-gain-text: #0b6b4a;
   --rv-loss-text: #b3321f;
-  --rv-warning-text: #7a5600;
+  --rv-warning-text: #9a4b00;
   --rv-link: var(--rv-blue);
   --rv-first-text: var(--rv-blue);
   --rv-second-text: #b0246e;
@@ -131,7 +135,7 @@
   --rv-field: rgb(23 20 61 / 0.42);
   --rv-gain-text: #5fe3ac;
   --rv-loss-text: #ffa698;
-  --rv-warning-text: #ffd02e;
+  --rv-warning-text: #ffb469;
   --rv-link: #fff;
   --rv-first-text: var(--rv-yellow);
   --rv-second-text: var(--rv-pink);

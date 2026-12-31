@@ -22,6 +22,14 @@
 .rv-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 12px; font-size: var(--rv-size-small); font-weight: 600; }
 .rv-legend > span { display: inline-flex; align-items: center; gap: 8px; }
 .rv-swatch { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.rv-donut { display: grid; justify-items: center; min-width: 0; margin: 0; }
+.rv-donut-ring { position: relative; width: 100%; max-width: 200px; }
+.rv-donut svg { display: block; width: 100%; }
+.rv-donut circle { fill: none; stroke-width: 15; }
+.rv-donut-middle { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; pointer-events: none; }
+.rv-donut-middle strong { font-size: var(--rv-size-figure); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.1; }
+.rv-donut-middle span { max-width: 60%; color: var(--rv-muted); font-size: var(--rv-size-small); font-weight: 600; }
+.rv-donut .rv-legend { justify-content: center; }
 .rv-spark { display: block; }
 .rv-spark polyline { fill: none; stroke: var(--rv-series-1); stroke-linejoin: round; stroke-width: 2; }
 
@@ -117,7 +125,7 @@
 .rv-network-node rect { fill: var(--rv-soft); stroke: transparent; stroke-width: 3; }
 .rv-network-node circle { fill: var(--rv-idle); }
 .rv-network-node.is-positive circle { fill: var(--rv-green); }
-.rv-network-node.is-warning circle { fill: var(--rv-yellow); }
+.rv-network-node.is-warning circle { fill: var(--rv-warning); }
 .rv-network-node.is-negative circle { fill: var(--rv-red); }
 .rv-network-node.is-info circle { fill: #7a7fff; }
 .rv-network-node.is-clickable:hover rect { fill: var(--rv-soft-strong); }
@@ -142,3 +150,61 @@
 .rv-margin-key i { width: 2px; height: 16px; background: var(--rv-muted); }
 
 @media (prefers-reduced-motion: reduce) { .rv-root .rv-live-ring { animation: none !important; } }
+
+.rv-minibars { display: flex; align-items: flex-end; gap: 4px; }
+.rv-minibars > span { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--rv-idle); }
+.rv-minibars > span:last-child { background: var(--rv-fg); }
+.rv-minibars-figure { position: relative; margin: 0; min-width: 0; }
+.rv-minibars-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-bottom: 6px; font-size: var(--rv-size-small); }
+.rv-minibars-figure figcaption span { color: var(--rv-muted); }
+/* Over the caption, so the bars stay in view. */
+.rv-minibars-figure .rv-readout { top: -14px; }
+.rv-minibars.is-named { gap: 0; }
+.rv-minibars.is-named > span { display: flex; align-items: flex-end; height: 100%; padding-inline: 2px; background: none; }
+.rv-minibars.is-named > span > i { flex: 1; border-radius: 2px 2px 0 0; background: var(--rv-idle); }
+.rv-minibars.is-named > span:last-child > i { background: var(--rv-fg); }
+/* Nothing was there to measure: a shade instead of a bar. */
+.rv-minibars > span.is-off, .rv-minibars.is-named > span.is-off > i { background: repeating-linear-gradient(135deg, var(--rv-seam) 0 2px, transparent 2px 6px); }
+.rv-minibars.is-named > span:hover > i { background: var(--rv-fg); }
+.rv-minibars-axis { display: flex; justify-content: space-between; margin-top: 4px; color: var(--rv-muted); font-size: var(--rv-size-small); font-variant-numeric: tabular-nums; }
+
+.rv-statebars { --rv-shade: rgb(23 20 61 / 0.38); margin: 0; min-width: 0; }
+.rv-statebars-plot { position: relative; display: flex; margin-top: 26px; border-bottom: 1.5px solid var(--rv-edge); }
+.rv-root .rv-statebars-plot > button { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rv-root .rv-statebars-plot > button:disabled { cursor: default; opacity: 1; }
+.rv-root .rv-statebars-plot > button.is-shaded { background: var(--rv-shade); }
+.rv-root .rv-statebars-plot > button:not(:disabled):hover, .rv-root .rv-statebars-plot > button.is-selected { background: rgb(255 255 255 / 0.16); }
+.rv-statebars-hit { display: flex; flex-direction: column; justify-content: flex-end; gap: 1.5px; height: 100%; padding-inline: 10%; }
+.rv-statebars-hit > i { flex: none; border-radius: 2.5px; }
+.rv-statebars-hit > b { font-size: var(--rv-size-tiny); line-height: 16px; text-align: center; }
+.rv-statebars-marker { position: absolute; top: -8px; bottom: -6px; width: 2.5px; margin-left: -1px; background: var(--rv-yellow); pointer-events: none; }
+.rv-statebars-marker > span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0 9px; border-radius: 6px; background: var(--rv-yellow); color: var(--rv-ink); font-size: var(--rv-size-tiny); font-weight: 750; line-height: 18px; }
+.rv-statebars-ticks { position: relative; height: 22px; margin-top: 6px; font-size: var(--rv-size-tiny); font-variant-numeric: tabular-nums; }
+.rv-statebars-ticks > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.rv-statebars-ticks > .is-start { transform: none; }
+.rv-statebars-ticks > .is-end { transform: translateX(-100%); }
+.rv-statebars-sides { display: flex; font-size: var(--rv-size-small); font-weight: 650; }
+.rv-statebars-sides > span { flex: none; box-sizing: border-box; padding-right: 12px; }
+.rv-statebars-sides > span:last-child { flex: 1; min-width: 0; padding-left: 12px; padding-right: 0; }
+
+.rv-calendar { margin: 0; min-width: 0; }
+.rv-calendar-frame { display: grid; gap: 12px; }
+.rv-calendar-block { position: relative; }
+.rv-calendar-block > strong { font-size: var(--rv-size-small); }
+.rv-calendar svg { display: block; }
+.rv-calendar text { fill: var(--rv-muted); font-size: var(--rv-size-tiny); pointer-events: none; }
+.rv-calendar-frame.is-clickable rect:not(.is-none) { cursor: pointer; }
+.rv-calendar .is-none { fill: transparent; stroke: var(--rv-rule); }
+.rv-calendar .is-step-0 { fill: var(--rv-soft-strong); background: var(--rv-soft-strong); }
+.rv-calendar .is-step-1 { fill: color-mix(in oklab, var(--rv-calendar) 32%, var(--rv-soft)); background: color-mix(in oklab, var(--rv-calendar) 32%, var(--rv-soft)); }
+.rv-calendar .is-step-2 { fill: color-mix(in oklab, var(--rv-calendar) 55%, var(--rv-soft)); background: color-mix(in oklab, var(--rv-calendar) 55%, var(--rv-soft)); }
+.rv-calendar .is-step-3 { fill: color-mix(in oklab, var(--rv-calendar) 78%, var(--rv-soft)); background: color-mix(in oklab, var(--rv-calendar) 78%, var(--rv-soft)); }
+.rv-calendar .is-step-4 { fill: var(--rv-calendar); background: var(--rv-calendar); }
+.rv-calendar { --rv-calendar: var(--rv-green); }
+.rv-calendar rect.is-active { stroke: var(--rv-fg); stroke-width: 2; }
+.rv-calendar-tip { position: absolute; left: 0; right: 0; height: 0; }
+.rv-calendar figcaption { display: flex; align-items: center; gap: 4px; margin-top: 10px; color: var(--rv-muted); font-size: var(--rv-size-small); }
+.rv-calendar figcaption > i { width: 13px; height: 13px; border-radius: 3px; }
+.rv-calendar figcaption > i:first-of-type { margin-left: 4px; }
+.rv-calendar figcaption > i:last-of-type { margin-right: 4px; }
+.rv-readout .rv-swatch { box-shadow: 0 0 0 1px rgb(23 20 61 / 0.3); }

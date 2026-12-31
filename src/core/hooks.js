@@ -26,6 +26,17 @@ export const useBreakpoint = () => {
   return phone ? "phone" : tablet ? "tablet" : "desktop";
 };
 
+// The time in milliseconds, again every so many: for a clock that runs along.
+// useNow :: Number -> Number
+export const useNow = every => {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(timer);
+  }, [every]);
+  return now;
+};
+
 // The width of an element, for charts that draw in real pixels.
 // useWidth :: Number -> [{ current :: Element | Null }, Number]
 export const useWidth = initial => {

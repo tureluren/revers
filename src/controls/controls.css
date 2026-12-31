@@ -19,6 +19,12 @@
 .rv-button.is-bare:is(:disabled, [aria-disabled="true"]) { background: none; opacity: 0.45; }
 .rv-button[aria-busy="true"] { opacity: 1; }
 
+.rv-root .rv-button.rv-favorite:is(:hover, [aria-pressed="true"]) { background: transparent; color: inherit; }
+.rv-favorite .rv-icon { stroke-width: 2; transition: fill 0.12s, transform 0.12s; }
+.rv-favorite:not(:disabled):hover .rv-icon { transform: scale(1.15); }
+.rv-root .rv-favorite:is([aria-pressed="true"], :not(:disabled):hover) .rv-icon { stroke: var(--rv-red); }
+.rv-favorite[aria-pressed="true"] .rv-icon { fill: var(--rv-red); }
+
 .rv-segments { display: inline-flex; max-width: 100%; overflow-x: auto; padding: 4px; border-radius: var(--rv-radius); background: var(--rv-soft); scrollbar-width: none; }
 .rv-segment { position: relative; flex: none; cursor: pointer; }
 .rv-segment input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
@@ -100,3 +106,32 @@
 .rv-slider input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--rv-pink), var(--rv-yellow)) 0 / var(--rv-filled) 100% no-repeat var(--rv-track); }
 .rv-slider input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -8px; border: 3px solid var(--rv-ink); border-radius: 9px; background: #fff; }
 .rv-slider input::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--rv-ink); border-radius: 9px; background: #fff; }
+
+/* A scale with a few names: a colour for each level, from calm to warm. */
+.rv-level-slider, .rv-level-tag { --rv-calm: #b9b4e6; --rv-cool: #6fcfe8; --rv-fresh: var(--rv-green); --rv-warm: var(--rv-yellow); --rv-hot: var(--rv-red); --rv-peak: #ff6fae; }
+.rv-level { padding: 0 8px; border-radius: 6px; color: var(--rv-ink); font-size: var(--rv-size-small); font-weight: 800; }
+.rv-level-bar { position: relative; }
+.rv-level-steps { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.rv-level-steps span { flex: 1; height: 12px; background: var(--rv-track); }
+.rv-level-steps span:first-child { border-radius: 6px 0 0 6px; }
+.rv-level-steps span:last-child { border-radius: 0 6px 6px 0; }
+.rv-level-slider .is-calm, .rv-level-tag .is-calm { background: var(--rv-calm); }
+.rv-level-slider .is-cool, .rv-level-tag .is-cool { background: var(--rv-cool); }
+.rv-level-slider .is-fresh, .rv-level-tag .is-fresh { background: var(--rv-fresh); }
+.rv-level-slider .is-warm, .rv-level-tag .is-warm { background: var(--rv-warm); }
+.rv-level-slider .is-hot, .rv-level-tag .is-hot { background: var(--rv-hot); }
+.rv-level-slider .is-peak, .rv-level-tag .is-peak { background: var(--rv-peak); }
+/* The thumb stands in the middle of its level. */
+.rv-root .rv-level-slider input { position: relative; display: block; appearance: none; width: calc(100% - 100% / var(--rv-levels) + 28px); height: var(--rv-control-small); margin: 0 calc(50% / var(--rv-levels) - 14px); background: transparent; cursor: pointer; }
+.rv-level-slider input::-webkit-slider-runnable-track { height: 28px; background: transparent; }
+.rv-level-slider input::-moz-range-track { height: 28px; background: transparent; }
+.rv-level-slider input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border: 3px solid var(--rv-ink); border-radius: 9px; background: #fff; }
+.rv-level-slider input::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--rv-ink); border-radius: 9px; background: #fff; }
+.rv-level-tag { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rv-level-tag-steps { display: flex; gap: 4px; }
+.rv-level-tag-steps i { width: 8px; height: 12px; border-radius: 3px; background: var(--rv-track); }
+/* Without a handle there is nothing to move, and the colours stay clear. */
+.rv-root .rv-level-slider input:disabled { cursor: default; opacity: 0; }
+.rv-level-slider.is-compact { display: grid; grid-template-columns: minmax(96px, 1fr) auto; align-items: center; gap: 0 12px; }
+.rv-level-slider.is-compact .rv-level { justify-self: start; min-width: 104px; text-align: center; }
+.rv-level-slider.is-compact .rv-help { grid-column: 1 / -1; }

@@ -29,3 +29,10 @@ const FIRST = shares[0]?.sector;
 // Two levels: a section above its groups.
 export const Sections = { render: () => <DataTable columns={BY_SECTOR} groupBy={s => s.sector} label="Shares for each sector, in sections" rowKey={s => s.name} rows={shares.slice().sort((a, b) => a.sector.localeCompare(b.sector))} sectionBy={s => (s.sector === FIRST ? "Home market" : "Elsewhere")} /> };
 export const Groups = { render: () => <DataTable columns={BY_SECTOR} groupBy={s => s.sector} label="Shares for each sector" rowKey={s => s.name} rows={shares} /> };
+
+const OpenDemo = () => {
+  const [open, setOpen] = useState("Kwadraat");
+  return <DataTable columns={BY_SECTOR} label="Shares that open" onSelect={s => setOpen(s.name === open ? "" : s.name)} openKey={open} renderOpen={s => <RangeBar format={two} high={s.high} label={"Low and high of " + s.name} low={s.low} value={s.price} />} rowKey={s => s.name} rows={shares} />;
+};
+// A press on a row opens it, one at a time.
+export const Opens = { render: () => <OpenDemo /> };

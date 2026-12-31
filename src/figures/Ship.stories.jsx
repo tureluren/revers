@@ -22,7 +22,7 @@ const Fleet = () => {
         <Ship actions={<IconButton icon="ellipsis" label="Office menu" size="small" variant="bare" />} busy flag footer={<><span>Planning · for 12 s</span><span>46 °C</span></>} id="office" status="Healthy" title="Office">
           {LOAD.map(({ title, icon }) => <ShipLoad checked={picked === title} icon={icon} id={`office-${title}`} key={title} label={`${title} on Office`} onClick={() => setPicked(title)} title={title} />)}
         </Ship>
-        <Ship footer="36 °C" id="garage" intent="warning" status="0 of 1 runs" title="Garage"><ShipLoad icon="download" intent="negative" label="Importer on Garage, stopped" note="stopped" title="Importer" /></Ship>
+        <Ship footer="36 °C" id="garage" intent="warning" status="0 of 1 runs" title="Garage"><ShipLoad icon="download" intent="negative" label="Importer on Garage, stopped" note="stopped" title="Importer" /><ShipLoad busy disabled icon="server" intent="warning" label="Backup on Garage, moves to Office" note="to Office" title="Backup" /></Ship>
         <Ship id="attic" intent="neutral" status="Offline" title="Attic" />
       </Sea>
     </Surface>

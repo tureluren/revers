@@ -204,17 +204,19 @@ export const Ship = ({ title, status, intent = "positive", flag, flagLabel, busy
 //   label :: String,
 //   -- With this it can be chosen, like a checkbox.
 //   checked :: Boolean | Undefined,
+//   -- Dimmed and not to be chosen for now: something is being done to it. Say what in `note` and `label`.
+//   disabled :: Boolean | Undefined,
 //   -- Without this it is only a picture.
 //   onClick :: (() -> ()) | Undefined
 // }
 
 // One part of the load: a container on deck.
 // ShipLoad :: ShipLoadProps -> ReactElement
-export const ShipLoad = ({ title, icon, note, intent = "positive", busy, label, checked, onClick, className, id, style }) => {
-  const classes = cx("rv-load", `is-${intent}`, busy && "is-busy", checked && "is-picked", className);
+export const ShipLoad = ({ title, icon, note, intent = "positive", busy, label, checked, disabled, onClick, className, id, style }) => {
+  const classes = cx("rv-load", `is-${intent}`, busy && "is-busy", checked && "is-picked", disabled && "is-disabled", className);
   const content = <>{checked ? <Icon name="check" size={16} /> : <Icon name={icon} size={16} />}<strong>{title}</strong>{note ? <span>{note}</span> : null}</>;
   if (!onClick) return <div className={classes} id={id} style={style} title={label}>{content}</div>;
-  return <button aria-checked={checked} aria-label={label} className={classes} id={id} onClick={onClick} role={checked === undefined ? undefined : "checkbox"} style={style} title={label} type="button">{content}</button>;
+  return <button aria-checked={checked} aria-label={label} className={classes} disabled={disabled} id={id} onClick={onClick} role={checked === undefined ? undefined : "checkbox"} style={style} title={label} type="button">{content}</button>;
 };
 
 // ShipPartProps :: {
@@ -228,6 +230,8 @@ export const ShipLoad = ({ title, icon, note, intent = "positive", busy, label, 
 //   intent :: Intent | Undefined,
 //   -- It is working on something right now: a light runs along its edge.
 //   busy :: Boolean | Undefined,
+//   -- Dimmed: something is being done to it. Say what in `status`; its `actions` keep working.
+//   disabled :: Boolean | Undefined,
 //   -- Twice as wide, for the few that have more to say.
 //   wide :: Boolean | Undefined,
 //   -- In its corner: a `Menu` or an icon button.
@@ -238,8 +242,8 @@ export const ShipLoad = ({ title, icon, note, intent = "positive", busy, label, 
 
 // One part on the deck of a large `Ship`, with all there is to know about it.
 // ShipPart :: ShipPartProps -> ReactElement
-export const ShipPart = ({ title, icon, note, status, intent = "neutral", busy, wide, actions, children, className, id, style }) => (
-  <div aria-label={title} className={cx("rv-ship-part", `is-${intent}`, busy && "is-busy", wide && "is-wide", className)} id={id} role="group" style={style}>
+export const ShipPart = ({ title, icon, note, status, intent = "neutral", busy, disabled, wide, actions, children, className, id, style }) => (
+  <div aria-disabled={disabled} aria-label={title} className={cx("rv-ship-part", `is-${intent}`, busy && "is-busy", disabled && "is-disabled", wide && "is-wide", className)} id={id} role="group" style={style}>
     <Icon name={icon} size={20} />
     <div className="rv-ship-part-words">
       <strong>{title}</strong>

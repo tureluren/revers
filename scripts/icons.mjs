@@ -8,7 +8,7 @@ const nodes = createRequire(import.meta.url)("lucide-static/icon-nodes.json");
 const names = `activity archive arrow-left arrow-left-right arrow-right bell bike=person-cycling book-open calendar chart-column
 chart-line check chevron-down chevron-left chevron-right chevron-up chevrons-up-down circle-dot circle-x clipboard
 clock cloud-sun columns-2 copy crown database download ellipsis euro external-link eye flask-conical funnel funnel-x
-git-branch git-compare globe hammer history=timer-reset import inbox info key layers layout-dashboard lightbulb lock log-in
+git-branch git-compare globe hammer heart history=timer-reset import inbox info key layers layout-dashboard lightbulb lock log-in
 log-out mail map-pin menu minus moon network pause pencil play plus power refresh-cw repeat rocket rotate-ccw route
 save search server settings shield ship sliders-horizontal square star store sun target terminal thermometer trash
 trending-down trending-up trophy undo-2 upload user users warning=triangle-exclamation-point x zap

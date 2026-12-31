@@ -10,7 +10,7 @@ const Demo = () => {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 64px" }}>
       <div style={{ display: "grid" }}>
-        <Switch checked={live} label="Update live" onChange={setLive} />
+        <Switch checked={live} label="Update live" onChange={setLive} title="New scores come in by themselves" />
         <Switch checked={!live} description="Only when the app is open" label="Alert for a goal" onChange={v => setLive(!v)} />
         <Switch checked={false} disabled label="Not available" onChange={() => undefined} />
       </div>

@@ -1,6 +1,7 @@
-import { Button, IconButton } from "../index.js";
+import { useState } from "react";
+import { Button, FavoriteButton, IconButton } from "../index.js";
 
-export default { title: "Controls/Button", component: Button, parameters: { span: 8, also: ["IconButton"] } };
+export default { title: "Controls/Button", component: Button, parameters: { span: 8, also: ["FavoriteButton", "IconButton"] } };
 
 export const Variants = {
   render: () => (
@@ -19,5 +20,21 @@ export const Variants = {
     </div>
   )
 };
+
+// Favorites :: () -> ReactElement
+const Favorites = () => {
+  const [chosen, setChosen] = useState(["Ghent"]);
+  // toggle :: (String, Boolean) -> ()
+  const toggle = (team, on) => setChosen(on ? chosen.concat([team]) : chosen.filter(t => t !== team));
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
+      {["Ghent", "Bruges"].map(team => <span key={team}>{team} <FavoriteButton checked={chosen.includes(team)} label={"Favorite: " + team} onChange={on => toggle(team, on)} /></span>)}
+      <FavoriteButton checked disabled icon="star" label="Favorite: Genk" />
+    </div>
+  );
+};
+
+// Marks what someone likes. In a table that selects rows, only the heart answers the press.
+export const Favorite = { render: () => <Favorites /> };
 
 export const Playground = { args: { children: "View match", variant: "primary", size: "medium", disabled: false, loading: false } };

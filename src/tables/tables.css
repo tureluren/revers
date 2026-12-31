@@ -25,6 +25,12 @@
 .rv-table.is-compact tbody th { min-width: 130px; }
 .rv-table tbody tr { position: relative; border-bottom: 1px solid var(--rv-rule); }
 .rv-table tbody th { font-weight: 700; }
+/* An open row and what is below it are one plane. */
+.rv-table tbody tr.is-open { border-bottom: 0; background: var(--rv-soft); box-shadow: -8px 0 0 var(--rv-soft), 8px 0 0 var(--rv-soft); }
+.rv-root .rv-table tbody .rv-table-open, .rv-root .rv-table tbody .rv-table-open:hover { background: var(--rv-soft); box-shadow: -8px 0 0 var(--rv-soft), 8px 0 0 var(--rv-soft); cursor: auto; }
+.rv-root .rv-table .rv-table-open > td { padding: 4px 14px 18px; }
+.rv-root .rv-table tbody tr.is-open > :first-child { padding-left: 14px; }
+.rv-root .rv-table tbody tr.is-open > :last-child { padding-right: 14px; }
 .rv-table .is-right { text-align: right; }
 .rv-table:not(.is-fixed) tbody .is-right { white-space: nowrap; }
 .rv-table .is-center { text-align: center; }
@@ -57,6 +63,8 @@
 .rv-cards { display: grid; gap: 8px; }
 .rv-root .rv-card-row { display: block; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rv-rule); background: none; color: inherit; text-align: left; text-decoration: none; }
 .rv-root .rv-card-row[aria-pressed="true"] { background: var(--rv-soft-strong); }
+.rv-cards li.has-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border-bottom: 1px solid var(--rv-rule); }
+.rv-root .rv-cards li.has-action > .rv-card-row { border-bottom: 0; }
 .rv-rowcard { display: flex; justify-content: space-between; gap: 16px; }
 .rv-rowcard > div:first-child { display: grid; min-width: 0; }
 .rv-rowcard small, .rv-rowcard-more { color: var(--rv-muted); font-size: var(--rv-size-small); }
@@ -74,3 +82,34 @@
 
 /* The points always stay in view: on a small screen without the bar. */
 @container rv-table (max-width: 559px) { .rv-standings :is(th, td):last-child { width: auto !important; } .rv-standings .rv-points { width: auto !important; } .rv-standings :is(th, td) { padding-inline: 5px; } }
+
+.rv-statusgrid-frame { container: rv-statusgrid / inline-size; min-width: 0; overflow-x: auto; }
+.rv-statusgrid-frame.is-scrolling { overflow-y: auto; }
+.rv-statusgrid-frame.is-scrolling thead th { position: sticky; top: 0; z-index: 2; background: var(--rv-bg-flat, var(--rv-bg)); box-shadow: inset 0 -1px var(--rv-rule); }
+.rv-statusgrid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rv-statusgrid :is(th, td) { padding: 5px 8px; text-align: left; white-space: nowrap; }
+.rv-statusgrid thead th { color: var(--rv-muted); font-size: var(--rv-size-small); font-weight: 700; }
+.rv-statusgrid tbody tr { border-top: 1px solid var(--rv-rule); }
+.rv-statusgrid tbody th { font-weight: 600; }
+.rv-statusgrid tbody th small { margin-left: 8px; color: var(--rv-muted); }
+.rv-statusgrid tr[aria-current] { background: var(--rv-soft); }
+.rv-statusgrid .is-right { padding-right: 24px; text-align: right; }
+.rv-root .rv-statusgrid-row { color: inherit; text-decoration: underline; text-decoration-color: var(--rv-rule); text-underline-offset: 3px; }
+.rv-root .rv-statusgrid-row:hover { text-decoration-color: currentColor; }
+.rv-root .rv-statusgrid-cell { position: relative; display: inline-grid; gap: 4px; color: inherit; text-decoration: none; }
+.rv-statusgrid td:not(.is-right) .rv-statusgrid-cell { min-width: 84px; padding: 2px 8px; border-radius: 6px; margin-left: -8px; }
+.rv-root a.rv-statusgrid-cell:hover { background: var(--rv-soft-strong); }
+.rv-root .rv-statusgrid-cell.is-positive { color: var(--rv-gain-text); font-weight: 800; }
+.rv-root .rv-statusgrid-cell.is-warning { background: var(--rv-warning); color: var(--rv-ink); font-weight: 700; }
+.rv-root .rv-statusgrid-cell.is-negative { background: var(--rv-red); color: #fff; font-weight: 700; }
+.rv-root .rv-statusgrid-cell.is-neutral { color: var(--rv-muted); }
+.rv-statusgrid-cell i { display: block; overflow: hidden; height: 5px; border-radius: 3px; background: var(--rv-track); }
+.rv-statusgrid-cell b { display: block; height: 100%; background: var(--rv-info); }
+.rv-statusgrid .rv-short { display: none; }
+@container rv-statusgrid (max-width: 639px) {
+  .rv-statusgrid :is(th, td) { padding: 6px 3px; font-size: var(--rv-size-small); }
+  .rv-statusgrid .is-right { padding-right: 6px; }
+  .rv-statusgrid td:not(.is-right) .rv-statusgrid-cell { min-width: 0; margin-left: 0; padding: 2px 4px; }
+  .rv-statusgrid tbody th small, .rv-statusgrid .rv-long { display: none; }
+  .rv-statusgrid .rv-short { display: inline; }
+}

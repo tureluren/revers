@@ -74,6 +74,40 @@ export interface BarChartProps extends BaseProps {
   onSelect?: (value: number) => void;
 }
 
+/** A day with how much there is, from 0 to 1. `null` is a day without anything to expect. */
+export interface CalendarDay {
+  /** For example "2026-12-31". */
+  day: string;
+  share: number | null;
+  /** What it says when you point at it. */
+  text: string;
+}
+
+export interface DayCalendarProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  /** In any order; a day that is left out stays empty. */
+  days: CalendarDay[];
+  /** The first and the last day it shows. */
+  from: string;
+  to: string;
+  /** The words at the two ends of the colours. Left out: no legend. */
+  scale?: [string, string];
+  onSelect?: (value: string) => void;
+}
+
+export interface DonutChartProps extends BaseProps {
+  label: string;
+  /** From the top, clockwise. A part without a colour gets one of its own. */
+  parts: SharePart[];
+  /** In the middle, for example "84 %". */
+  text?: string;
+  /** Small, below it. */
+  note?: string;
+  /** Left out: with names and values beside or below the ring. */
+  legend?: boolean;
+}
+
 export interface LegendItem {
   label: string;
   /** A CSS colour. */
@@ -170,6 +204,27 @@ export interface MarginBarProps extends BaseProps {
   centerLabel?: string;
 }
 
+export interface MiniBarsProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  /** The oldest first; the last one stands out. */
+  values: number[];
+  height?: number;
+  /** What it shows, in view above the bars. */
+  caption?: ReactNode;
+  /** At the end of that line, for example the total. */
+  aside?: ReactNode;
+  /** What each bar is, for example "14:00 – 15:00". Pointing at a bar then shows its number. */
+  names?: string[];
+  /** Below the bars, spread from the first to the last. */
+  axis?: string[];
+  /** When there was nothing to measure, for example because the machine was off: a shade instead of an empty place. In the same order as `values`. */
+  off?: boolean[];
+  /** What to say then instead of the number. */
+  offLabel?: string;
+  formatValue?: (value: number) => string;
+}
+
 /** A box in the diagram. */
 export interface NetworkNode {
   id: string;
@@ -205,6 +260,49 @@ export interface SparklineProps extends BaseProps {
   span?: number;
   width?: number;
   height?: number;
+}
+
+/** A state that things can be in, with its CSS colour. */
+export interface StatePart {
+  id: string;
+  label: string;
+  color: string;
+}
+
+export interface StateBar {
+  key: string;
+  /** What it is, for example "20:00 – 21:00". */
+  name: string;
+  /** How many per state, by the `id` of a part. */
+  values: Record<string, number>;
+  /** A dark plane behind it, for example because the machine was off. */
+  shaded?: boolean;
+}
+
+/** A word below the bars; `at` counts in bars from the left, so 0 is the left edge. */
+export interface BarTick {
+  at: number;
+  label: string;
+}
+
+export interface StateBarsProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  parts: StatePart[];
+  bars: StateBar[];
+  ticks?: BarTick[];
+  /** A line across the bars, for example at this moment. */
+  marker?: BarTick;
+  /** What is left and right of the marker. */
+  sides?: [string, string];
+  /** What a dark plane means. */
+  shadedLabel?: string;
+  /** When a bar holds nothing. */
+  emptyLabel?: string;
+  height?: number;
+  selectedKey?: string | null;
+  /** A press on a bar that holds something. */
+  onSelect?: (value: string) => void;
 }
 
 /** One moment at which something is added. */
@@ -417,6 +515,16 @@ export interface ButtonProps extends BaseProps {
   children?: ReactNode;
 }
 
+export interface FavoriteButtonProps extends BaseProps {
+  /** What it marks, for example "Favorite: Ghent". It stays the same when pressed: screen readers say whether it is on. */
+  label: string;
+  checked: boolean;
+  onChange?: (value: boolean) => void;
+  icon?: IconName;
+  size?: Size;
+  disabled?: boolean;
+}
+
 export interface FieldProps extends BaseProps {
   label?: ReactNode;
   /** The label is only for screen readers. */
@@ -444,6 +552,26 @@ export interface IconButtonProps extends BaseProps {
   pressed?: boolean;
   href?: string;
   onClick?: (event: MouseEvent) => void;
+}
+
+export interface LevelSliderProps extends BaseProps {
+  label: string;
+  /** The names of the levels, the lowest first: three to six. */
+  levels: string[];
+  /** From 1. */
+  value: number;
+  onChange: (value: number) => void;
+  help?: ReactNode;
+  /** On one line, for in a table: the label is only for screen readers. */
+  compact?: boolean;
+  disabled?: boolean;
+}
+
+export interface LevelTagProps extends BaseProps {
+  /** The names of the levels, the lowest first: three to six. */
+  levels: string[];
+  /** From 1. */
+  value: number;
 }
 
 export interface MultiSelectProps extends BaseProps {
@@ -572,6 +700,8 @@ export interface ToggleProps extends BaseProps {
   description?: ReactNode;
   disabled?: boolean;
   name?: string;
+  /** What it does, for the pointer. */
+  title?: string;
   /** Without a visible label. */
   "aria-label"?: string;
 }
@@ -716,6 +846,17 @@ export interface AlertProps extends BaseProps {
   actions?: ReactNode;
   onClose?: () => void;
   children?: ReactNode;
+}
+
+export interface CountdownProps extends BaseProps {
+  label: ReactNode;
+  /** The moments it runs between, in milliseconds since 1970. */
+  from: number;
+  until: number;
+  /** What it says about the milliseconds that are left. Left out: "4:05". */
+  text?: (value: number) => string;
+  intent?: Intent;
+  hideLabel?: boolean;
 }
 
 export interface PanelProps extends BaseProps {
@@ -969,6 +1110,28 @@ export interface ChangeBadgeProps extends BaseProps {
   title?: string;
 }
 
+export interface FeedItem {
+  key: string;
+  /** When, in a few characters: "20:14:07". */
+  time?: ReactNode;
+  /** Before the title, for example a `Mark`: what kind of thing this is. */
+  mark?: ReactNode;
+  title: ReactNode;
+  /** Where the title leads. */
+  href?: string;
+  /** Quietly after the title. */
+  note?: ReactNode;
+  /** At the end of the line. */
+  aside?: ReactNode;
+}
+
+export interface FeedProps extends BaseProps {
+  /** For a screen reader. */
+  label: string;
+  /** The newest first. */
+  items: FeedItem[];
+}
+
 export interface FormGuideProps extends BaseProps {
   /** The newest one last. */
   results: Result[];
@@ -997,6 +1160,16 @@ export interface InstrumentPanelProps extends BaseProps {
   label: string;
   /** Round `Gauge`s. */
   children: ReactNode;
+}
+
+export interface MarkProps extends BaseProps {
+  icon: IconName;
+  /** Which of the eight colours of the parts of a whole, from 1. Give one thing the same colour everywhere. */
+  color: number;
+  /** In pixels. */
+  size?: number;
+  /** Only when no name stands next to it. */
+  label?: string;
 }
 
 export interface PlayerMarkerProps extends BaseProps {
@@ -1103,6 +1276,8 @@ export interface ShipLoadProps extends BaseProps {
   label: string;
   /** With this it can be chosen, like a checkbox. */
   checked?: boolean;
+  /** Dimmed and not to be chosen for now: something is being done to it. Say what in `note` and `label`. */
+  disabled?: boolean;
   /** Without this it is only a picture. */
   onClick?: () => void;
 }
@@ -1117,6 +1292,8 @@ export interface ShipPartProps extends BaseProps {
   intent?: Intent;
   /** It is working on something right now: a light runs along its edge. */
   busy?: boolean;
+  /** Dimmed: something is being done to it. Say what in `status`; its `actions` keep working. */
+  disabled?: boolean;
   /** Twice as wide, for the few that have more to say. */
   wide?: boolean;
   /** In its corner: a `Menu` or an icon button. */
@@ -1153,7 +1330,14 @@ export interface IconProps extends BaseProps {
 }
 
 /** Generated by scripts/icons.mjs from Lucide (ISC license, see THIRD-PARTY.md), with a few of our own. */
-export type IconName = "activity" | "archive" | "arrow-left" | "arrow-left-right" | "arrow-right" | "bandage" | "bell" | "bike" | "book-open" | "cake" | "calendar" | "cards" | "chart-column" | "chart-line" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-dot" | "circle-x" | "clipboard" | "clock" | "cloud" | "cloud-fog" | "cloud-lightning" | "cloud-rain" | "cloud-snow" | "cloud-sun" | "coach" | "coins" | "columns-2" | "copy" | "crown" | "database" | "download" | "ellipsis" | "euro" | "external-link" | "eye" | "flag" | "flask-conical" | "football" | "funnel" | "funnel-x" | "gauge" | "git-branch" | "git-compare" | "globe" | "goal" | "hammer" | "history" | "house" | "import" | "inbox" | "info" | "key" | "landmark" | "layers" | "layout-dashboard" | "lightbulb" | "lock" | "log-in" | "log-out" | "mail" | "map-pin" | "medal" | "menu" | "minus" | "moon" | "mountain" | "network" | "pause" | "pencil" | "percent" | "person-running" | "plane" | "play" | "plus" | "power" | "refresh-cw" | "repeat" | "rocket" | "rotate-ccw" | "route" | "save" | "scale" | "search" | "server" | "settings" | "shield" | "ship" | "shirt" | "sliders-horizontal" | "square" | "standings" | "star" | "store" | "substitution" | "sun" | "swords" | "target" | "tennis-ball" | "terminal" | "thermometer" | "trash" | "trending-down" | "trending-up" | "trophy" | "undo-2" | "upload" | "user" | "user-x" | "users" | "warning" | "whistle" | "wind" | "x" | "zap";
+export type IconName = "activity" | "archive" | "arrow-left" | "arrow-left-right" | "arrow-right" | "bandage" | "bell" | "bike" | "book-open" | "cake" | "calendar" | "cards" | "chart-column" | "chart-line" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-dot" | "circle-x" | "clipboard" | "clock" | "cloud" | "cloud-fog" | "cloud-lightning" | "cloud-rain" | "cloud-snow" | "cloud-sun" | "coach" | "coins" | "columns-2" | "copy" | "crown" | "database" | "download" | "ellipsis" | "euro" | "external-link" | "eye" | "flag" | "flask-conical" | "football" | "funnel" | "funnel-x" | "gauge" | "git-branch" | "git-compare" | "globe" | "goal" | "hammer" | "heart" | "history" | "house" | "import" | "inbox" | "info" | "key" | "landmark" | "layers" | "layout-dashboard" | "lightbulb" | "lock" | "log-in" | "log-out" | "mail" | "map-pin" | "medal" | "menu" | "minus" | "moon" | "mountain" | "network" | "pause" | "pencil" | "percent" | "person-running" | "plane" | "play" | "plus" | "power" | "refresh-cw" | "repeat" | "rocket" | "rotate-ccw" | "route" | "save" | "scale" | "search" | "server" | "settings" | "shield" | "ship" | "shirt" | "sliders-horizontal" | "square" | "standings" | "star" | "store" | "substitution" | "sun" | "swords" | "target" | "tennis-ball" | "terminal" | "thermometer" | "trash" | "trending-down" | "trending-up" | "trophy" | "undo-2" | "upload" | "user" | "user-x" | "users" | "warning" | "whistle" | "wind" | "x" | "zap";
+
+export interface ActionBarProps extends BaseProps {
+  /** What is waiting, for example "2 changes". */
+  children: ReactNode;
+  /** The buttons; the most important one last. */
+  actions: ReactNode;
+}
 
 export interface AppShellProps extends BaseProps {
   /** Usually a `SideMenu`. On a small screen it opens over the page. */
@@ -1679,6 +1863,10 @@ export interface DataTableProps<Row> extends BaseProps {
   /** Every row is a link. */
   rowHref?: (value: Row) => string;
   selectedKey?: string;
+  /** The row that is open, with `renderOpen` below it. Open and close it in `onSelect`; `null` is none. */
+  openKey?: string | null;
+  /** What an open row shows, over the full width: details, or a form. */
+  renderOpen?: (value: Row) => ReactNode;
   /** Rows with the same answer stand together below a heading, for example those of one day. Sorting works inside a group. */
   groupBy?: (value: Row) => string;
   /** What the heading says. Left out: the answer of `groupBy`. */
@@ -1694,6 +1882,8 @@ export interface DataTableProps<Row> extends BaseProps {
   fixed?: boolean;
   /** On a phone every row becomes this card instead. */
   renderCard?: (value: Row) => ReactNode;
+  /** A button of its own next to that card, for example a `FavoriteButton`. In the table it goes in a column. */
+  cardAction?: (value: Row) => ReactNode;
   /** There are more rows: they load when the end comes near. */
   hasMore?: boolean;
   onMore?: () => void;
@@ -1753,6 +1943,54 @@ export interface StandingsProps extends BaseProps {
   extra?: Column<StandingRow>[];
 }
 
+export interface StatusCell {
+  text: string;
+  /** For a narrow place, for example only the number. */
+  short?: string;
+  /** `positive`: done. `info`: on its way. `warning`: something is wrong. `neutral`: nothing to say. */
+  intent?: Intent;
+  /** From 0 to 1: how much there is already, as a small bar. */
+  share?: number;
+  /** The whole story, for the pointer and for a screen reader. */
+  title?: string;
+  href?: string;
+}
+
+export interface StatusColumn {
+  key: string;
+  label: string;
+  short?: string;
+  align?: "left" | "right";
+}
+
+export interface StatusRow {
+  key: string;
+  label: string;
+  /** Quietly after the label. */
+  note?: string;
+  /** Where the name of the row leads, for example to the list of that day. */
+  href?: string;
+  /** The row it is about now, for example today. */
+  current?: boolean;
+  /** By the key of the column. A missing one stays empty. */
+  cells: Record<string, StatusCell>;
+}
+
+export interface StatusGridProps extends BaseProps {
+  /** For a screen reader. */
+  label: string;
+  /** Above the names of the rows. */
+  corner: string;
+  columns: StatusColumn[];
+  rows: StatusRow[];
+  /** Not higher than this, in pixels: the rest scrolls below a head that stays in view. */
+  maxHeight?: number;
+  /** There are more rows: they load when the end comes near. */
+  hasMore?: boolean;
+  onMore?: () => void;
+  loadingMore?: boolean;
+}
+
 export declare const messagesEn: Messages;
 
 export declare const messagesNl: Messages;
@@ -1770,6 +2008,9 @@ export declare const useRevers: () => ReversSettings;
 
 /** The kind of screen, and it follows a resize. */
 export declare const useBreakpoint: () => Breakpoint;
+
+/** The time in milliseconds, again every so many: for a clock that runs along. */
+export declare const useNow: (every: number) => number;
 
 /** A line icon in the colour of the text around it. */
 export declare const Icon: (props: IconProps) => ReactElement;
@@ -1795,6 +2036,9 @@ export declare const Surface: (props: SurfaceProps) => ReactElement;
 /** A section that opens and closes. Closed, its content is not drawn. */
 export declare const Collapse: (props: CollapseProps) => ReactElement;
 
+/** Stays at the bottom of the screen while there is something to save. */
+export declare const ActionBar: (props: ActionBarProps) => ReactElement;
+
 /** A screen: the header up to the edges, the content with space around it. The head of a table with `stickyHead` stays right under the header. */
 export declare const Page: (props: PageProps) => ReactElement;
 
@@ -1809,6 +2053,9 @@ export declare const AppShell: (props: AppShellProps) => ReactElement;
 
 /** Does something, or goes somewhere with `href`. */
 export declare const Button: (props: ButtonProps) => ReactElement;
+
+/** A heart that fills when pressed. Inside a row or card that can be pressed, only the heart answers. */
+export declare const FavoriteButton: (props: FavoriteButtonProps) => ReactElement;
 
 /** A button with only an icon. */
 export declare const IconButton: (props: IconButtonProps) => ReactElement;
@@ -1851,6 +2098,12 @@ export declare const NumberField: (props: NumberFieldProps) => ReactElement;
 
 /** Drag, or use the arrow keys. */
 export declare const Slider: (props: SliderProps) => ReactElement;
+
+/** How much something matters, on a scale with a few names. Each level has its own colour. */
+export declare const LevelSlider: (props: LevelSliderProps) => ReactElement;
+
+/** A level to read, in the same colours as the slider that sets it. */
+export declare const LevelTag: (props: LevelTagProps) => ReactElement;
 
 /** A long form or a large setting in parts: all of them on the left with how they stand, one open on the right. Where it is narrow, the parts become a row that slides. */
 export declare const PartNav: (props: PartNavProps) => ReactElement;
@@ -1903,6 +2156,9 @@ export declare const Toaster: (props: ToasterProps) => ReactElement;
 /** `const toast = useToast(); toast({ text: "Saved", intent: "positive" })` */
 export declare const useToast: () => (value: ToastMessage) => void;
 
+/** Fills up by itself until something happens again. */
+export declare const Countdown: (props: CountdownProps) => ReactElement;
+
 /** How far it is. */
 export declare const Progress: (props: ProgressProps) => ReactElement;
 
@@ -1927,6 +2183,9 @@ export declare const Tag: (props: TagProps) => ReactElement;
 /** The state of something, as a dot with a word. */
 export declare const StatusDot: (props: StatusDotProps) => ReactElement;
 
+/** A small coloured square with an icon, to recognise the same thing on every page. */
+export declare const Mark: (props: MarkProps) => ReactElement;
+
 /** The one number this screen is about. The rest explains it. */
 export declare const BigNumber: (props: BigNumberProps) => ReactElement;
 
@@ -1947,6 +2206,9 @@ export declare const ActivityList: (props: ActivityListProps) => ReactElement;
 
 /** Something that runs, and what it is doing now. */
 export declare const ActivityRow: (props: ActivityRowProps) => ReactElement;
+
+/** What just happened, one line each. A new line slides in at the top; the list stands still while you point at it. */
+export declare const Feed: (props: FeedProps) => ReactElement;
 
 /** Ships: machines, what they carry, and what connects them. From above they point up on a small screen instead of to the right. */
 export declare const Sea: (props: SeaProps) => ReactElement;
@@ -1987,8 +2249,20 @@ export declare const StepChart: (props: StepChartProps) => ReactElement;
 /** Compares amounts. Every category can have the focus and be pressed. */
 export declare const BarChart: (props: BarChartProps) => ReactElement;
 
+/** How a whole is divided, as a ring. For a few parts; `ShareBar` compares better below each other. */
+export declare const DonutChart: (props: DonutChartProps) => ReactElement;
+
 /** A small line for in a table: only the shape, no axes. */
 export declare const Sparkline: (props: SparklineProps) => ReactElement;
+
+/** How busy it was, for example per hour: small bars, as wide as the place it is in. Without `caption`, `names` and `axis` they are only an impression. */
+export declare const MiniBars: (props: MiniBarsProps) => ReactElement;
+
+/** How many things are in which state, per hour or per day, with a line at now. The first part is at the bottom. */
+export declare const StateBars: (props: StateBarsProps) => ReactElement;
+
+/** How much there is of every day, as far back as you want: a square per day, a row per weekday, a block per year. The arrow keys move over the days, Enter opens one. */
+export declare const DayCalendar: (props: DayCalendarProps) => ReactElement;
 
 /** Which colour is what. */
 export declare const Legend: (props: LegendProps) => ReactElement;
@@ -2082,6 +2356,9 @@ export declare const RowCard: (props: RowCardProps) => ReactElement;
 
 /** A league table with form and a bar for the points. */
 export declare const Standings: (props: StandingsProps) => ReactElement;
+
+/** Whether everything is there, for example per day and per kind: a mark when it is, a number with a small bar when it is on its way, and a colour only when something is wrong. */
+export declare const StatusGrid: (props: StatusGridProps) => ReactElement;
 
 /** Results of a club, or matches to come. */
 export declare const MatchList: (props: MatchListProps) => ReactElement;

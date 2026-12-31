@@ -10,6 +10,8 @@ import { Icon } from "../icons/Icon.jsx";
 //   description :: Node | Undefined,
 //   disabled :: Boolean | Undefined,
 //   name :: String | Undefined,
+//   -- What it does, for the pointer.
+//   title :: String | Undefined,
 //   -- Without a visible label.
 //   "aria-label" :: String | Undefined
 // }
@@ -18,8 +20,8 @@ import { Icon } from "../icons/Icon.jsx";
 
 // On or off, at once.
 // Switch :: SwitchProps -> ReactElement
-export const Switch = ({ checked, onChange, label, description, disabled, name, className, id, style, "aria-label": ariaLabel }) => (
-  <label className={cx("rv-toggle", disabled && "is-disabled", className)} style={style}>
+export const Switch = ({ checked, onChange, label, description, disabled, name, title, className, id, style, "aria-label": ariaLabel }) => (
+  <label className={cx("rv-toggle", disabled && "is-disabled", className)} style={style} title={title}>
     <input aria-label={ariaLabel} checked={checked} className="rv-switch" disabled={disabled} id={id} name={name} onChange={e => onChange(e.target.checked)} role="switch" type="checkbox" />
     {label || description ? <span className="rv-toggle-words"><span>{label}</span>{description ? <small>{description}</small> : null}</span> : null}
   </label>
@@ -33,8 +35,8 @@ export const Switch = ({ checked, onChange, label, description, disabled, name, 
 
 // More than one choice.
 // Checkbox :: CheckboxProps -> ReactElement
-export const Checkbox = ({ checked, onChange, label, description, disabled, name, indeterminate = false, className, id, style, "aria-label": ariaLabel }) => (
-  <label className={cx("rv-toggle", disabled && "is-disabled", className)} style={style}>
+export const Checkbox = ({ checked, onChange, label, description, disabled, name, title, indeterminate = false, className, id, style, "aria-label": ariaLabel }) => (
+  <label className={cx("rv-toggle", disabled && "is-disabled", className)} style={style} title={title}>
     <span className="rv-check">
       <input
         aria-label={ariaLabel}

@@ -43,7 +43,7 @@
 .rv-part small { display: block; color: var(--rv-muted); font-size: var(--rv-size-small); font-weight: 400; }
 .rv-part-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rv-idle); }
 .rv-part-dot.is-positive { background: var(--rv-green); }
-.rv-part-dot.is-warning { background: var(--rv-yellow); }
+.rv-part-dot.is-warning { background: var(--rv-warning); }
 .rv-part-dot.is-negative { background: var(--rv-red); }
 .rv-parts-body { min-width: 0; }
 @container (max-width: 700px) {
