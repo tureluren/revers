@@ -100,45 +100,45 @@ button.rv-tag:hover { filter: brightness(0.93); }
   .rv-score { grid-row: 2; grid-column: 1 / -1; }
 }
 
-.rv-gauge { display: grid; align-content: start; justify-items: center; min-width: 0; margin: 0; text-align: center; }
-.rv-gauge svg { display: block; width: 100%; max-width: 210px; }
-.rv-gauge-track, .rv-gauge-part, .rv-gauge-fill { fill: none; stroke-width: 11; }
-.rv-gauge-track { stroke: var(--rv-track); stroke-linecap: round; }
-.rv-gauge-fill { stroke: var(--rv-gauge); stroke-linecap: round; transition: stroke-dasharray 0.9s cubic-bezier(0.3, 1.2, 0.5, 1), stroke 0.5s; }
-.rv-gauge-part { stroke-width: 3; }
-.rv-gauge-part.is-warning { stroke: var(--rv-warning); }
-.rv-gauge-part.is-negative { stroke: var(--rv-red); }
-.rv-gauge-needle { transform-origin: 60px 60px; transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.5, 1); }
-.rv-gauge-needle path, .rv-gauge-needle circle { fill: var(--rv-fg); }
-/* A dial that appears starts at its lowest; a round one first shows its whole scale, as when the power comes on. */
-.rv-gauge-needle { animation: rv-gauge-rise 0.9s cubic-bezier(0.3, 1.2, 0.5, 1); }
-.rv-gauge.is-round .rv-gauge-needle { animation: rv-gauge-sweep 1.6s ease-in-out; }
-.rv-gauge-fill { animation: rv-gauge-fill 0.9s cubic-bezier(0.3, 1.2, 0.5, 1); }
-@keyframes rv-gauge-rise { from { transform: rotate(0deg); } }
+/* A dial on the dashboard of a boat: flat, in the colours of a ship, with one thick scale and one needle. */
+.rv-instruments { --rv-fg: #fff; --rv-muted: #c6c2ea; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; min-width: 0; padding: 16px; border-radius: 12px; background: var(--rv-ink); color: #fff; }
+.rv-gauge { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; margin: 0; text-align: center; }
+.rv-gauge svg { display: block; width: 100%; max-width: 168px; }
+.rv-gauge-face { fill: #2c2760; }
+.rv-gauge-zone { fill: none; stroke: #6a63ab; stroke-width: 6; }
+.rv-gauge-zone.is-warning { stroke: var(--rv-orange); }
+.rv-gauge-zone.is-negative { stroke: var(--rv-red); }
+.rv-gauge-mark { stroke: #c6c2ea; stroke-width: 1.5; }
+.rv-gauge-number { fill: #c6c2ea; font-weight: 600; }
+.rv-gauge-needle { transform-origin: 60px 60px; transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.5, 1); animation: rv-gauge-sweep 1.6s ease-in-out; }
+/* When it appears, the needle sweeps the whole scale once, like a dashboard that is switched on. */
 @keyframes rv-gauge-sweep { from { transform: rotate(-135deg); } 50% { transform: rotate(135deg); } }
-@keyframes rv-gauge-fill { from { stroke-dasharray: 0 200; } }
-.rv-gauge { --rv-gauge: var(--rv-series-1); }
-.rv-gauge.is-positive { --rv-gauge: var(--rv-green); }
-.rv-gauge.is-warning { --rv-gauge: var(--rv-warning); }
-.rv-gauge.is-negative { --rv-gauge: var(--rv-red); }
-.rv-gauge.is-negative .rv-gauge-fill { animation: rv-gauge-fill 0.9s cubic-bezier(0.3, 1.2, 0.5, 1), rv-breathe 0.9s ease-in-out 0.9s infinite alternate; }
-.rv-gauge figcaption { display: grid; justify-items: center; }
-.rv-gauge figcaption strong { font-size: var(--rv-size-figure); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.15; }
-.rv-gauge figcaption span { font-size: var(--rv-size-small); font-weight: 600; }
+.rv-gauge-needle path { fill: none; stroke: var(--rv-needle); stroke-width: 4; stroke-linecap: round; }
+.rv-gauge-needle circle { fill: var(--rv-needle); }
+.rv-gauge { --rv-needle: var(--rv-yellow); }
+.rv-gauge.is-warning { --rv-needle: var(--rv-orange); }
+.rv-gauge.is-negative { --rv-needle: var(--rv-red); }
+.rv-gauge-said { fill: #fff; font-variant-numeric: tabular-nums; font-weight: 800; }
+.rv-gauge.is-warning .rv-gauge-said { fill: var(--rv-orange); }
+.rv-gauge.is-negative .rv-gauge-said { fill: var(--rv-red); }
+.rv-gauge-unit { fill: #c6c2ea; font-weight: 600; }
+.rv-gauge figcaption { display: grid; line-height: 1.3; }
+.rv-gauge figcaption span { font-weight: 700; }
 .rv-gauge figcaption small { color: var(--rv-muted); font-size: var(--rv-size-small); }
 
-.rv-gauge.is-round { flex: 0 1 132px; min-width: 112px; }
-.rv-gauge.is-round .rv-gauge-part { stroke-width: 4; }
-.rv-gauge-rim { fill: #b9b6d6; stroke: #6f6a9c; stroke-width: 2; }
-.rv-gauge-face { fill: #0c0a24; }
-.rv-gauge-mark { stroke: rgb(255 255 255 / 0.7); stroke-width: 1; }
-.rv-gauge-number { fill: rgb(255 255 255 / 0.84); font-weight: 600; }
-.rv-gauge-said { fill: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
-.rv-gauge.is-warning .rv-gauge-said { fill: var(--rv-warning); }
-.rv-gauge.is-negative .rv-gauge-said { fill: var(--rv-red); }
-.rv-gauge.is-round .rv-gauge-needle path { fill: var(--rv-yellow); }
-.rv-gauge.is-round .rv-gauge-needle circle { fill: #b9b6d6; }
-.rv-instruments { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-evenly; gap: 12px 8px; min-width: 0; padding: 16px; border: 1px solid var(--rv-seam); border-radius: 16px; background: radial-gradient(circle, var(--rv-seam) 3px, transparent 3.5px) 0 0 / 24px 24px no-repeat, radial-gradient(circle, var(--rv-seam) 3px, transparent 3.5px) 100% 0 / 24px 24px no-repeat, radial-gradient(circle, var(--rv-seam) 3px, transparent 3.5px) 0 100% / 24px 24px no-repeat, radial-gradient(circle, var(--rv-seam) 3px, transparent 3.5px) 100% 100% / 24px 24px no-repeat, var(--rv-soft); }
+/* What is measured: one quiet plane, a flat line for each, and colour only when it needs attention. */
+.rv-meters { display: grid; margin: 0; padding: 0; border-radius: var(--rv-radius); background: var(--rv-soft); list-style: none; overflow: clip; }
+.rv-meter { display: grid; gap: 8px; min-width: 0; padding: 12px 16px 16px; }
+.rv-meter + .rv-meter { border-top: 1px solid var(--rv-bg-flat, var(--rv-bg)); }
+.rv-meter-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.rv-meter-words span { font-weight: 600; }
+.rv-meter-words small { color: var(--rv-muted); font-size: var(--rv-size-small); }
+.rv-meter-words strong { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+.rv-meter-line { position: relative; height: 6px; border-radius: 3px; background: var(--rv-track); }
+.rv-meter-line > span { display: block; height: 100%; border-radius: inherit; background: var(--rv-fg); }
+.rv-meter-line > i { position: absolute; top: -2px; width: 2px; height: 10px; background: var(--rv-muted); }
+.rv-meter.is-warning .rv-meter-line > span { background: var(--rv-warning); }
+.rv-meter.is-negative .rv-meter-line > span { background: var(--rv-red); }
 
 /* What runs: one plane for the group, a line for each, and colour only for how it goes. */
 .rv-activity { display: grid; gap: 8px; min-width: 0; container-type: inline-size; }
@@ -278,7 +278,8 @@ button.rv-tag:hover { filter: brightness(0.93); }
 .rv-sea.is-side > .rv-load { position: relative; z-index: 1; margin-bottom: 26px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rv-root .rv-feed li, .rv-root .rv-activity-row.is-busy::after, .rv-root .rv-ship *, .rv-root .rv-ship *::before, .rv-root .rv-ship *::after, .rv-root .rv-gauge .rv-gauge-fill, .rv-root .rv-gauge .rv-gauge-needle { animation: none !important; }
+  .rv-root .rv-gauge-needle { transition: none; animation: none; }
+  .rv-root .rv-feed li, .rv-root .rv-activity-row.is-busy::after, .rv-root .rv-ship *, .rv-root .rv-ship *::before, .rv-root .rv-ship *::after { animation: none !important; }
 }
 
 .rv-mark { display: inline-grid; flex: none; place-items: center; border-radius: 7px; background: var(--rv-mark); color: var(--rv-ink); vertical-align: middle; }

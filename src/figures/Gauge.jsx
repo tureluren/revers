@@ -2,38 +2,45 @@ import { scaleOf } from "./gaugeScale.js";
 import { cx } from "../core/cx.js";
 import { useNumber } from "../core/provider.jsx";
 
+// InstrumentPanelProps :: {
+//   ...BaseProps,
+//   -- What it measures, for screen readers.
+//   label :: String,
+//   -- `Gauge`s.
+//   children :: Node
+// }
+
+// The dashboard of a boat: dials side by side in one plate, in the colour of a `Ship`.
+// InstrumentPanel :: InstrumentPanelProps -> ReactElement
+export const InstrumentPanel = ({ label, children, className, id, style }) => (
+  <div aria-label={label} className={cx("rv-instruments", className)} id={id} role="group" style={style}>{children}</div>
+);
+
 // GaugeProps :: {
 //   ...BaseProps,
 //   label :: String,
-//   -- `null` has not been measured.
+//   -- `null` has not been measured: a dial without a needle.
 //   value :: Number | Null,
-//   -- How the number is written, for example "54 °C".
+//   -- How the number is written, for example "54 °C". What follows the number goes below it, small.
 //   text :: String | Undefined,
 //   min :: Number | Undefined,
 //   max :: Number,
-//   -- From here on it is yellow.
+//   -- From here on it is orange.
 //   warningFrom :: Number | Undefined,
 //   -- From here on it is red.
 //   dangerFrom :: Number | Undefined,
 //   -- Small, below the label.
-//   note :: Node | Undefined,
-//   -- A round instrument with a scale, as on the dashboard of a boat. Goes in an `InstrumentPanel`.
-//   round :: Boolean | Undefined
+//   note :: Node | Undefined
 // }
 
-// Half a circle with a radius of 50, around (60, 60).
-const ARC = "M10 60A50 50 0 0 1 110 60";
-const EDGE = "M1 60A59 59 0 0 1 119 60";
-
-// The colour that goes with a value; without limits no judgement.
-// levelOf :: (Number, Number | Undefined, Number | Undefined) -> Intent
-export const levelOf = (value, warningFrom, dangerFrom) => {
-  if (dangerFrom !== undefined && value >= dangerFrom) return "negative";
-  if (warningFrom !== undefined && value >= warningFrom) return "warning";
-  return warningFrom === undefined && dangerFrom === undefined ? "neutral" : "positive";
+// Only a value that needs attention has a colour.
+// intentOf :: (Number | Null, Number | Undefined, Number | Undefined) -> Intent
+const intentOf = (value, warningFrom, dangerFrom) => {
+  if (value !== null && dangerFrom !== undefined && value >= dangerFrom) return "negative";
+  return value !== null && warningFrom !== undefined && value >= warningFrom ? "warning" : "neutral";
 };
 
-// A point on a round scale of 270 degrees, around (60, 60).
+// A point on the scale of 270 degrees, around (60, 60).
 // pointAt :: (Number, Number) -> { x :: Number, y :: Number }
 const pointAt = (part, radius) => {
   const angle = (part * 270 - 135) * Math.PI / 180;
@@ -46,97 +53,62 @@ const arcOf = (from, to, radius) => {
   return `M${a.x} ${a.y}A${radius} ${radius} 0 ${(to - from) * 270 > 180 ? 1 : 0} 1 ${b.x} ${b.y}`;
 };
 
-const MARKS = Array.from({ length: 31 }, (_, i) => i / 30);
+// "54 °C" is a number and its unit; anything else stays whole.
+// wordsOf :: String -> { number :: String, unit :: String }
+const wordsOf = text => {
+  const found = /^([-−\d.,]+)\s*(\D.*)$/.exec(text);
+  return found === null ? { number: text, unit: "" } : { number: found[1], unit: found[2] };
+};
 
-// RoundDialProps :: {
-//   -- From 0 to 1, or `null` when it has not been measured.
-//   part :: Number | Null,
-//   text :: String,
-//   -- Where the yellow and the red begin; 1 is nowhere.
-//   from :: Number,
-//   danger :: Number,
-//   numbers :: [{ part :: Number, text :: String }]
-// }
-
-// RoundDial :: RoundDialProps -> ReactElement
-const RoundDial = ({ part, text, from, danger, numbers }) => (
-  <svg viewBox="0 0 120 120">
-    <circle className="rv-gauge-rim" cx={60} cy={60} r={57} />
-    <circle className="rv-gauge-face" cx={60} cy={60} r={53} />
-    {from < danger ? <path className="rv-gauge-part is-warning" d={arcOf(from, danger, 49)} /> : null}
-    {danger < 1 ? <path className="rv-gauge-part is-negative" d={arcOf(danger, 1, 49)} /> : null}
-    {MARKS.map((m, i) => {
-      const [a, b] = [pointAt(m, 46), pointAt(m, i % 5 === 0 ? 40 : 43)];
-      return <line className="rv-gauge-mark" key={m} x1={a.x} x2={b.x} y1={a.y} y2={b.y} />;
-    })}
-    {numbers.map(n => {
-      const at = pointAt(n.part, 31);
-      return <text className="rv-gauge-number" dominantBaseline="central" fontSize={10} key={n.text} textAnchor="middle" x={at.x} y={at.y}>{n.text}</text>;
-    })}
-    {part === null ? null : (
-      <g className="rv-gauge-needle" style={{ transform: `rotate(${part * 270 - 135}deg)` }}>
-        <path d="M58 70 59.2 17h1.6L62 70z" />
-        <circle cx={60} cy={60} r={6} />
-      </g>
-    )}
-    <text className="rv-gauge-said" fontSize={text.length > 7 ? 10.5 : 13} textAnchor="middle" x={60} y={101}>{text}</text>
-  </svg>
-);
-
-// A dial with a needle, for something that is measured all the time. The needle moves along with the value.
+// A round dial with a needle, as on the dashboard of a boat, for what is measured all the time.
+// Goes in an `InstrumentPanel`. For many values, or little room, use `Meter`.
 // Gauge :: GaugeProps -> ReactElement
-export const Gauge = ({ label, value, text, min = 0, max, warningFrom, dangerFrom, note, round, className, id, style }) => {
+export const Gauge = ({ label, value, text, min = 0, max, warningFrom, dangerFrom, note, className, id, style }) => {
   const number = useNumber();
   // partOf :: Number -> Number
   const partOf = v => (max <= min ? 0 : Math.min(1, Math.max(0, (v - min) / (max - min))));
-  const part = value === null ? 0 : partOf(value);
   const said = value === null ? "–" : text ?? number(value);
-  const from = warningFrom === undefined ? 1 : partOf(warningFrom);
+  const words = wordsOf(said);
   const danger = dangerFrom === undefined ? 1 : partOf(dangerFrom);
-  if (round) {
-    return (
-      <figure className={cx("rv-gauge is-round", value !== null && `is-${levelOf(value, warningFrom, dangerFrom)}`, className)} id={id} style={style}>
-        <RoundDial danger={danger} from={from} numbers={scaleOf(min, max).map(n => ({ part: partOf(n), text: number(n) }))} part={value === null ? null : part} text={said} />
-        <figcaption>
-          <span>{label}</span>
-          {note ? <small>{note}</small> : null}
-        </figcaption>
-      </figure>
-    );
-  }
+  const warning = warningFrom === undefined ? danger : Math.min(danger, partOf(warningFrom));
+  const scale = scaleOf(min, max);
+  const halves = scale.slice(1).map((n, i) => (n + scale[i]) / 2);
   return (
-    <figure className={cx("rv-gauge", value !== null && `is-${levelOf(value, warningFrom, dangerFrom)}`, className)} id={id} style={style}>
-      <svg aria-hidden viewBox="0 0 120 68">
-        {from < danger ? <path className="rv-gauge-part is-warning" d={EDGE} pathLength={100} strokeDasharray={`0 ${from * 100} ${(danger - from) * 100} 100`} /> : null}
-        {danger < 1 ? <path className="rv-gauge-part is-negative" d={EDGE} pathLength={100} strokeDasharray={`0 ${danger * 100} ${(1 - danger) * 100} 100`} /> : null}
-        <path className="rv-gauge-track" d={ARC} />
-        {part > 0 ? <path className="rv-gauge-fill" d={ARC} pathLength={100} strokeDasharray={`${part * 100} 200`} /> : null}
+    <figure className={cx("rv-gauge", `is-${intentOf(value, warningFrom, dangerFrom)}`, className)} id={id} style={style}>
+      <svg
+        aria-label={label}
+        aria-valuemax={max}
+        aria-valuemin={min}
+        aria-valuenow={value === null ? undefined : value}
+        aria-valuetext={said}
+        role="meter"
+        viewBox="0 0 120 120"
+      >
+        <circle className="rv-gauge-face" cx={60} cy={60} r={60} />
+        {warning > 0 ? <path className="rv-gauge-zone" d={arcOf(0, warning, 52)} /> : null}
+        {warning < danger ? <path className="rv-gauge-zone is-warning" d={arcOf(warning, danger, 52)} /> : null}
+        {danger < 1 ? <path className="rv-gauge-zone is-negative" d={arcOf(danger, 1, 52)} /> : null}
+        {scale.concat(halves).map((n, i) => {
+          const [a, b] = [pointAt(partOf(n), 46), pointAt(partOf(n), i < scale.length ? 41 : 44)];
+          return <line className="rv-gauge-mark" key={n} x1={a.x} x2={b.x} y1={a.y} y2={b.y} />;
+        })}
+        {scale.map(n => {
+          const at = pointAt(partOf(n), 33);
+          return <text className="rv-gauge-number" dy="0.35em" fontSize={10} key={n} textAnchor="middle" x={at.x} y={at.y}>{number(n)}</text>;
+        })}
         {value === null ? null : (
-          <g className="rv-gauge-needle" style={{ transform: `rotate(${part * 180}deg)` }}>
-            <path d="M22 60 60 57v6z" />
-            <circle cx={60} cy={60} r={5} />
+          <g className="rv-gauge-needle" style={{ transform: `rotate(${partOf(value) * 270 - 135}deg)` }}>
+            <path d="M60 60V18" />
+            <circle cx={60} cy={60} r={7} />
           </g>
         )}
+        <text className="rv-gauge-said" fontSize={words.number.length > 5 ? 14 : 19} textAnchor="middle" x={60} y={100}>{words.number}</text>
+        {words.unit === "" ? null : <text className="rv-gauge-unit" fontSize={9.5} textAnchor="middle" x={60} y={111}>{words.unit}</text>}
       </svg>
       <figcaption>
-        <strong>{said}</strong>
         <span>{label}</span>
         {note ? <small>{note}</small> : null}
       </figcaption>
     </figure>
   );
 };
-
-// InstrumentPanelProps :: {
-//   ...BaseProps,
-//   -- What it measures, for screen readers.
-//   label :: String,
-//   -- Round `Gauge`s.
-//   children :: Node
-// }
-
-// The dashboard of a boat: round instruments side by side in one plate.
-// InstrumentPanel :: InstrumentPanelProps -> ReactElement
-export const InstrumentPanel = ({ label, children, className, id, style }) => (
-  <div aria-label={label} className={cx("rv-instruments", className)} id={id} role="group" style={style}>{children}</div>
-);

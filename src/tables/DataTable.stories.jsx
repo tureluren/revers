@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChangeBadge, DataTable, RangeBar, RowCard, Sparkline, Tag } from "../index.js";
+import { ActionBar, Button, ChangeBadge, DataTable, RangeBar, RowCard, Sparkline, Tag } from "../index.js";
 import { shares } from "../demo/data.js";
 
 export default { title: "Tables/DataTable", component: DataTable, parameters: { span: 12, also: ["RowCard"] } };
@@ -36,3 +36,15 @@ const OpenDemo = () => {
 };
 // A press on a row opens it, one at a time.
 export const Opens = { render: () => <OpenDemo /> };
+
+const CheckDemo = () => {
+  const [checked, setChecked] = useState(["Kwadraat"]);
+  return (
+    <>
+      <DataTable checkLabel={s => s.name} checkedKeys={checked} columns={BY_SECTOR} label="Shares to choose" onCheck={setChecked} onSelect={() => undefined} renderCard={s => <RowCard meta={s.sector} title={s.name}>{two(s.price)}</RowCard>} rowKey={s => s.name} rows={shares} />
+      {checked.length === 0 ? null : <ActionBar actions={<><Button onClick={() => setChecked([])}>Clear</Button><Button variant="primary">Compare</Button></>}>{checked.length + " selected"}</ActionBar>}
+    </>
+  );
+};
+// Ticks on several rows, and one action for all of them.
+export const Checks = { render: () => <CheckDemo /> };

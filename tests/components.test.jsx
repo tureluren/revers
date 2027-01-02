@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, test, vi } from "vitest";
-import { ActionBar, ActivityRow, AppShell, Button, CheckboxGroup, ConfirmDialog, Countdown, DataTable, DayCalendar, Dialog, DonutChart, FavoriteButton, Feed, FilterBar, Gauge, Grid, GridItem, LineChart, Lineup, LoadState, MarginBar, Mark, MiniBars, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, ReversProvider, Sea, SetScores, Ship, ShipLoad, ShipPart, SideMenu, LevelSlider, LevelTag, Standings, StateBars, StatusGrid, Surface, Switch, Toaster } from "../src/index.js";
+import { ActionBar, ActivityRow, AppShell, Button, CheckboxGroup, ConfirmDialog, Countdown, DataTable, DayCalendar, Dialog, DonutChart, FavoriteButton, Feed, FilterBar, Gauge, Grid, GridItem, HeatGrid, LineChart, Lineup, LoadState, MarginBar, Mark, Meter, MiniBars, MirrorBars, messagesNl, MultiSelect, NoticeList, NumberField, Page, PageHeader, PartNav, RadarChart, ReversProvider, ScatterChart, ScoreMatrix, Sea, SetScores, Ship, ShipLoad, ShipPart, SideMenu, LevelSlider, LevelTag, Standings, StateBars, StatusGrid, Surface, Switch, Toaster } from "../src/index.js";
 import { scaleOf } from "../src/figures/gaugeScale.js";
 import { linesOf } from "../src/figures/seaLines.js";
 import { show } from "./helpers.jsx";
@@ -85,6 +85,28 @@ describe("CheckboxGroup", () => {
     await userEvent.click(screen.getByLabelText("Cards"));
     await userEvent.click(screen.getByLabelText("Goals"));
     expect(onChange.mock.calls).toEqual([[["a", "b"]], [[]]]);
+  });
+});
+
+describe("DataTable: ticks", () => {
+  const columns = [{ key: "a", label: "A", render: r => r.a }];
+  it("ticks a row without opening it, and all rows at once; keys of other rows stay", () => {
+    const onCheck = vi.fn();
+    const onSelect = vi.fn();
+    show(<DataTable checkLabel={r => r.a} checkedKeys={["x", "elsewhere"]} columns={columns} label="t" onCheck={onCheck} onSelect={onSelect} rowKey={r => r.a} rows={[{ a: "x" }, { a: "y" }]} />);
+    expect(screen.getByRole("checkbox", { name: "Select all" }).indeterminate).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "Select x" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select y" }));
+    expect(onCheck).toHaveBeenLastCalledWith(["x", "elsewhere", "y"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select x" }));
+    expect(onCheck).toHaveBeenLastCalledWith(["elsewhere"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+    expect(onCheck).toHaveBeenLastCalledWith(["x", "elsewhere", "y"]);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+  it("has no boxes unless you ask for them", () => {
+    show(<DataTable columns={columns} label="t" rowKey={r => r.a} rows={[{ a: "x" }]} />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });
 
@@ -378,14 +400,18 @@ describe("MultiSelect", () => {
 });
 
 describe("something that runs", () => {
-  it("gives a gauge the colour of its value, and a dash without one", () => {
-    const { container, rerender } = show(<Gauge dangerFrom={85} label="Processor" max={100} text="72 °C" value={72} warningFrom={70} />);
-    expect(screen.getByText("72 °C")).toBeInTheDocument();
-    expect(container.querySelector(".rv-gauge")).toHaveClass("is-warning");
-    expect(container.querySelector(".rv-gauge-needle").style.transform).toBe("rotate(129.6deg)");
-    rerender(<Gauge label="Processor" max={100} value={null} />);
+  it("gives a meter a colour only when it needs attention, and a dash without a value", () => {
+    const { container, rerender } = show(<Meter dangerFrom={85} label="Processor" max={100} text="54 °C" value={54} warningFrom={70} />);
+    expect(container.querySelector(".rv-meter")).toHaveClass("is-neutral");
+    expect(container.querySelector(".rv-meter-line > span").style.width).toBe("54%");
+    expect(screen.getByRole("meter", { name: "Processor" })).toHaveAttribute("aria-valuetext", "54 °C");
+    rerender(<Meter dangerFrom={85} label="Processor" max={100} text="72 °C" value={72} warningFrom={70} />);
+    expect(container.querySelector(".rv-meter")).toHaveClass("is-warning");
+    rerender(<Meter dangerFrom={85} label="Processor" max={100} text="90 °C" value={90} warningFrom={70} />);
+    expect(container.querySelector(".rv-meter")).toHaveClass("is-negative");
+    rerender(<Meter label="Processor" max={100} value={null} />);
     expect(screen.getByText("–")).toBeInTheDocument();
-    expect(container.querySelector(".rv-gauge-needle")).toBeNull();
+    expect(container.querySelector(".rv-meter-line > span")).toBeNull();
   });
   it("divides a ring, leaves out what is zero, and says it all", () => {
     const { container, rerender } = show(<DonutChart label="Reports" note="ready" parts={[{ label: "ready", value: 75 }, { label: "lost", value: 0 }, { label: "waiting", value: 25, text: "25 left" }]} text="75 %" />);
@@ -441,13 +467,21 @@ describe("something that runs", () => {
     expect(linesOf(true, 1, [a, b, low])([tie(a)])[0].d).toBe("M50 40V18Q50 10 58 10H222Q230 10 230 18V30");
     expect(linesOf(false, 1, [a, b, low])([tie(low)])[0]).toMatchObject({ d: "M50 230L230 70", behind: true });
   });
-  it("writes a round scale in even steps, with the value on the dial", () => {
+  it("writes the scale of a gauge in even steps, and points at the value", () => {
     expect(scaleOf(20, 95)).toEqual([20, 40, 60, 80]);
     expect(scaleOf(0, 5)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(scaleOf(5, 5)).toEqual([]);
-    const { container } = show(<Gauge dangerFrom={85} label="Processor" max={100} round text="50 °C" value={50} warningFrom={70} />);
-    expect(screen.getByText("50 °C")).toBeInTheDocument();
+    const { container, rerender } = show(<Gauge dangerFrom={85} label="Processor" max={100} text="50 °C" value={50} warningFrom={70} />);
+    expect(container.querySelector(".rv-gauge")).toHaveClass("is-neutral");
     expect(container.querySelector(".rv-gauge-needle").style.transform).toBe("rotate(0deg)");
+    expect(container.querySelector(".rv-gauge-said")).toHaveTextContent("50");
+    expect(container.querySelector(".rv-gauge-unit")).toHaveTextContent("°C");
+    expect(screen.getByRole("meter", { name: "Processor" })).toHaveAttribute("aria-valuetext", "50 °C");
+    rerender(<Gauge dangerFrom={85} label="Processor" max={100} text="90 °C" value={90} warningFrom={70} />);
+    expect(container.querySelector(".rv-gauge")).toHaveClass("is-negative");
+    rerender(<Gauge label="Processor" max={100} value={null} />);
+    expect(screen.getByText("–")).toBeInTheDocument();
+    expect(container.querySelector(".rv-gauge-needle")).toBeNull();
   });
   it("turns only while it is busy", () => {
     const { container, rerender } = show(<ActivityRow busy icon="download" status="Working" title="Importer" />);
@@ -496,6 +530,54 @@ describe("MarginBar", () => {
     expect(screen.getByText("95 ± 10")).toBeInTheDocument();
     expect(screen.getByText("average")).toBeInTheDocument();
     expect(container.querySelector(".rv-margin-track > span")).toHaveStyle({ left: "85%", width: "15%" });
+  });
+});
+
+describe("ScoreMatrix", () => {
+  const cells = [{ home: 0, away: 0, p: 0.3 }, { home: 1, away: 0, p: 0.4 }, { home: 0, away: 1, p: 0.2 }, { home: 2, away: 1, p: 0.1 }, { home: 9, away: 9, p: 0.00001 }];
+
+  it("groups by winning margin, adds them up and leaves out what hardly happens", () => {
+    const { container } = show(<ScoreMatrix actual={{ home: 2, away: 1 }} captions={["Home wins", "Draw", "Away wins"]} cells={cells} label="Scores" />);
+    const rows = within(screen.getByRole("table", { name: "Scores" })).getAllByRole("row");
+    expect(rows.map(r => r.textContent)).toEqual(["1-040.0%2-110.0%Home wins+150.0%", "0-030.0%Draw030.0%", "0-120.0%Away wins−120.0%"]);
+    expect(container.querySelector(".is-actual")).toHaveTextContent("2-1");
+  });
+});
+
+describe("ScatterChart", () => {
+  it("reads the points from left to right with the keyboard", async () => {
+    show(<ScatterChart label="Clubs" points={[{ id: "a", label: "A", x: 4, y: 80, side: "first" }, { id: "b", label: "B", x: -2, y: 70 }]} xLabel="Style" yLabel="Strength" />);
+    await userEvent.tab();
+    await userEvent.keyboard("{Home}");
+    expect(screen.getByText("B: Strength 70, Style −2")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByText("A: Strength 80, Style 4")).toBeInTheDocument();
+  });
+});
+
+describe("RadarChart", () => {
+  it("gives the numbers in a table and draws no point for what is not known", () => {
+    const axes = ["a", "b", "c", "d"].map(id => ({ id, label: id.toUpperCase() }));
+    const { container } = show(<RadarChart axes={axes} label="Profile" series={[{ label: "One", side: "first", values: { a: 50, b: 60, c: 70, d: null } }]} />);
+    expect(within(screen.getByRole("table", { name: "Profile" })).getAllByRole("cell").slice(-4).map(c => c.textContent)).toEqual(["50", "60", "70", "–"]);
+    expect(container.querySelectorAll(".rv-radar-area circle")).toHaveLength(3);
+  });
+});
+
+describe("MirrorBars", () => {
+  it("puts both parties on one scale, or each against its own record", () => {
+    const { container } = show(<MirrorBars items={[{ key: "1", label: "Won", first: { parts: [{ value: 4 }] }, second: { parts: [{ value: 2 }] } }, { key: "2", first: { parts: [{ value: 1 }], of: 5 }, second: null }]} label="Results" />);
+    expect(Array.from(container.querySelectorAll(".rv-mirror-track > span")).map(b => b.style.width)).toEqual(["100%", "50%", "20%"]);
+    expect(screen.getByRole("list", { name: "Results" })).toHaveTextContent("Won");
+  });
+});
+
+describe("HeatGrid", () => {
+  it("leaves small numbers empty and marks where it is now", () => {
+    show(<HeatGrid columns={["1", "2"]} format={v => v + "%"} label="Places" rows={[{ key: "a", label: "A", values: [90, 0.2], marked: 1 }]} smallest={0.5} />);
+    const cells = within(screen.getByRole("table", { name: "Places" })).getAllByRole("cell");
+    expect(cells.map(c => c.textContent)).toEqual(["90%", ""]);
+    expect(cells[1]).toHaveClass("is-marked");
   });
 });
 

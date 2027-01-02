@@ -53,6 +53,8 @@ import { Legend } from "./Legend.jsx";
 //   yDomain :: [Number, Number] | Undefined,
 //   xTicks :: [Number] | Undefined,
 //   lines :: [ChartLine] | Undefined,
+//   -- The lowest value at the top, for example for places in a table.
+//   reversed :: Boolean | Undefined,
 //   -- The last value of every line at the right edge.
 //   endLabels :: Boolean | Undefined,
 //   -- New points keep coming: the last one of every line pulses.
@@ -131,7 +133,7 @@ const spread = (labels, bottom) => {
 
 // Lines over time or over a number, with a cursor for the mouse and the arrow keys.
 // LineChart :: LineChartProps -> ReactElement
-export const LineChart = ({ label, series, xScale = "number", height = 300, formatX, formatY, formatCursor, xDomain, yDomain, xTicks, lines = [], endLabels, live, legend, onSelect, className, id, style }) => {
+export const LineChart = ({ label, series, xScale = "number", height = 300, formatX, formatY, formatCursor, xDomain, yDomain, xTicks, lines = [], reversed, endLabels, live, legend, onSelect, className, id, style }) => {
   const { locale } = useRevers();
   const number = useNumber();
   const [ref, width] = useWidth(640);
@@ -160,8 +162,8 @@ export const LineChart = ({ label, series, xScale = "number", height = 300, form
   const bottom = height - 32;
   const inner = Math.max(40, width - right);
   const toX = scale(spanX, [0, inner]);
-  const toY = scale(spanY, [bottom, top]);
-  const floor = Math.min(bottom, Math.max(top, toY(0)));
+  const toY = scale(spanY, reversed ? [top, bottom] : [bottom, top]);
+  const floor = reversed ? bottom : Math.min(bottom, Math.max(top, toY(0)));
   const room = Math.max(2, Math.floor(inner / 84));
   const shownX = (xTicks ?? (xScale === "time" ? timeTicks(spanX, room) : ticksOf(spanX, room))).filter(t => t >= spanX[0] && t <= spanX[1]);
 

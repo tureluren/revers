@@ -108,6 +108,28 @@ export interface DonutChartProps extends BaseProps {
   legend?: boolean;
 }
 
+export interface HeatRow {
+  key: string;
+  label: ReactNode;
+  /** A number per column, in the order of the columns. */
+  values: number[];
+  /** The column where it is now, with an outline. */
+  marked?: number;
+  side?: Side;
+}
+
+export interface HeatGridProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  columns: string[];
+  rows: HeatRow[];
+  /** Above the names. */
+  corner?: string;
+  format?: (value: number) => string;
+  /** Values below this stay empty. */
+  smallest?: number;
+}
+
 export interface LegendItem {
   label: string;
   /** A CSS colour. */
@@ -166,6 +188,8 @@ export interface LineChartProps extends BaseProps {
   yDomain?: [number, number];
   xTicks?: number[];
   lines?: ChartLine[];
+  /** The lowest value at the top, for example for places in a table. */
+  reversed?: boolean;
   /** The last value of every line at the right edge. */
   endLabels?: boolean;
   /** New points keep coming: the last one of every line pulses. */
@@ -225,6 +249,43 @@ export interface MiniBarsProps extends BaseProps {
   formatValue?: (value: number) => string;
 }
 
+/** A piece of a bar. */
+export interface MirrorPart {
+  value: number;
+  /** On the bar; needs some room. */
+  text?: string;
+  /** What it is, for screen readers and on hover. */
+  label?: string;
+}
+
+export interface MirrorHalf {
+  /** Counted from the middle; the second part is darker. */
+  parts: MirrorPart[];
+  /** Above the bar, at the outside. */
+  title?: ReactNode;
+  /** Small, after the title. */
+  note?: ReactNode;
+  /** A full bar, for example the record. Left out: `high`. */
+  of?: number;
+}
+
+export interface MirrorItem {
+  key: string;
+  /** In the middle. */
+  label?: ReactNode;
+  first: MirrorHalf | null;
+  second: MirrorHalf | null;
+}
+
+export interface MirrorBarsProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  items: MirrorItem[];
+  /** A full bar on both sides. Left out: the highest in the list. */
+  high?: number;
+  size?: "small" | "large";
+}
+
 /** A box in the diagram. */
 export interface NetworkNode {
   id: string;
@@ -250,6 +311,76 @@ export interface NetworkDiagramProps extends BaseProps {
   nodes: NetworkNode[];
   links: NetworkLink[];
   onSelect?: (value: string) => void;
+}
+
+export interface RadarAxis {
+  id: string;
+  label: string;
+}
+
+export interface RadarSeries {
+  label: string;
+  /** A value per axis, by its `id`; `null` is not known. */
+  values: Record<string, number | null>;
+  side: Side;
+}
+
+export interface RadarChartProps extends BaseProps {
+  /** What the chart shows, for screen readers. */
+  label: string;
+  /** At least three. */
+  axes: RadarAxis[];
+  series: RadarSeries[];
+  /** The value in the middle and at the edge. */
+  low?: number;
+  high?: number;
+  format?: (value: number) => string;
+}
+
+export interface ScatterPoint {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  /** One of the parties it is about: large, in its colour, with its name. */
+  side?: Side;
+}
+
+export interface ScatterChartProps extends BaseProps {
+  /** What the chart shows, for screen readers. */
+  label: string;
+  points: ScatterPoint[];
+  xLabel: string;
+  yLabel: string;
+  /** What the left and the right edge mean, for example "Defensive" and "Attacking". */
+  ends?: [string, string];
+  /** A line at this x, for example the average. */
+  middle?: number;
+  height?: number;
+  formatX?: (value: number) => string;
+  formatY?: (value: number) => string;
+}
+
+/** A score with its probability, from 0 to 1. */
+export interface ScoreCell {
+  home: number;
+  away: number;
+  p: number;
+}
+
+export interface ScoreMatrixProps extends BaseProps {
+  /** What it shows, for screen readers. */
+  label: string;
+  cells: ScoreCell[];
+  /** Above the scores, and above the column with the winning margin. */
+  resultsLabel?: string;
+  marginLabel?: string;
+  /** Beside the scores: about the first party, the draw and the second party. */
+  captions?: ReactNode[];
+  /** The score it became, with an outline. */
+  actual?: { home: number; away: number };
+  /** Scores below this probability are left out. */
+  smallest?: number;
 }
 
 export interface SparklineProps extends BaseProps {
@@ -786,6 +917,9 @@ export interface Messages {
   play: string;
   pause: string;
   noResults: string;
+  /** The box in front of a row, and the one above them all. */
+  selectRow: string;
+  selectAll: string;
   won: string;
   drawn: string;
   lost: string;
@@ -1137,29 +1271,27 @@ export interface FormGuideProps extends BaseProps {
   results: Result[];
 }
 
+export interface InstrumentPanelProps extends BaseProps {
+  /** What it measures, for screen readers. */
+  label: string;
+  /** `Gauge`s. */
+  children: ReactNode;
+}
+
 export interface GaugeProps extends BaseProps {
   label: string;
-  /** `null` has not been measured. */
+  /** `null` has not been measured: a dial without a needle. */
   value: number | null;
-  /** How the number is written, for example "54 °C". */
+  /** How the number is written, for example "54 °C". What follows the number goes below it, small. */
   text?: string;
   min?: number;
   max: number;
-  /** From here on it is yellow. */
+  /** From here on it is orange. */
   warningFrom?: number;
   /** From here on it is red. */
   dangerFrom?: number;
   /** Small, below the label. */
   note?: ReactNode;
-  /** A round instrument with a scale, as on the dashboard of a boat. Goes in an `InstrumentPanel`. */
-  round?: boolean;
-}
-
-export interface InstrumentPanelProps extends BaseProps {
-  /** What it measures, for screen readers. */
-  label: string;
-  /** Round `Gauge`s. */
-  children: ReactNode;
 }
 
 export interface MarkProps extends BaseProps {
@@ -1170,6 +1302,29 @@ export interface MarkProps extends BaseProps {
   size?: number;
   /** Only when no name stands next to it. */
   label?: string;
+}
+
+export interface MeterListProps extends BaseProps {
+  /** What it measures, for screen readers. */
+  label: string;
+  /** `Meter`s. */
+  children: ReactNode;
+}
+
+export interface MeterProps extends BaseProps {
+  label: string;
+  /** `null` has not been measured. */
+  value: number | null;
+  /** How the number is written, for example "54 °C". */
+  text?: string;
+  min?: number;
+  max: number;
+  /** From here on it is yellow. A notch in the line shows where. */
+  warningFrom?: number;
+  /** From here on it is red. */
+  dangerFrom?: number;
+  /** Quietly next to the label. */
+  note?: ReactNode;
 }
 
 export interface PlayerMarkerProps extends BaseProps {
@@ -1333,7 +1488,7 @@ export interface IconProps extends BaseProps {
 export type IconName = "activity" | "archive" | "arrow-left" | "arrow-left-right" | "arrow-right" | "bandage" | "bell" | "bike" | "book-open" | "cake" | "calendar" | "cards" | "chart-column" | "chart-line" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "chevron-up" | "chevrons-up-down" | "circle-dot" | "circle-x" | "clipboard" | "clock" | "cloud" | "cloud-fog" | "cloud-lightning" | "cloud-rain" | "cloud-snow" | "cloud-sun" | "coach" | "coins" | "columns-2" | "copy" | "crown" | "database" | "download" | "ellipsis" | "euro" | "external-link" | "eye" | "flag" | "flask-conical" | "football" | "funnel" | "funnel-x" | "gauge" | "git-branch" | "git-compare" | "globe" | "goal" | "hammer" | "heart" | "history" | "house" | "import" | "inbox" | "info" | "key" | "landmark" | "layers" | "layout-dashboard" | "lightbulb" | "lock" | "log-in" | "log-out" | "mail" | "map-pin" | "medal" | "menu" | "minus" | "moon" | "mountain" | "network" | "pause" | "pencil" | "percent" | "person-running" | "plane" | "play" | "plus" | "power" | "refresh-cw" | "repeat" | "rocket" | "rotate-ccw" | "route" | "save" | "scale" | "search" | "server" | "settings" | "shield" | "ship" | "shirt" | "sliders-horizontal" | "square" | "standings" | "star" | "store" | "substitution" | "sun" | "swords" | "target" | "tennis-ball" | "terminal" | "thermometer" | "trash" | "trending-down" | "trending-up" | "trophy" | "undo-2" | "upload" | "user" | "user-x" | "users" | "warning" | "whistle" | "wind" | "x" | "zap";
 
 export interface ActionBarProps extends BaseProps {
-  /** What is waiting, for example "2 changes". */
+  /** What is waiting, for example "2 changes" or "3 selected". */
   children: ReactNode;
   /** The buttons; the most important one last. */
   actions: ReactNode;
@@ -1863,6 +2018,11 @@ export interface DataTableProps<Row> extends BaseProps {
   /** Every row is a link. */
   rowHref?: (value: Row) => string;
   selectedKey?: string;
+  /** The rows with a tick, for an action on several rows at once: show that in an `ActionBar`. Left out: no boxes. May hold keys of rows that are not here now. */
+  checkedKeys?: string[];
+  onCheck?: (value: string[]) => void;
+  /** The name of a row for a screen reader, next to its box. */
+  checkLabel?: (value: Row) => string;
   /** The row that is open, with `renderOpen` below it. Open and close it in `onSelect`; `null` is none. */
   openKey?: string | null;
   /** What an open row shows, over the full width: details, or a form. */
@@ -2036,7 +2196,7 @@ export declare const Surface: (props: SurfaceProps) => ReactElement;
 /** A section that opens and closes. Closed, its content is not drawn. */
 export declare const Collapse: (props: CollapseProps) => ReactElement;
 
-/** Stays at the bottom of the screen while there is something to save. */
+/** Stays at the bottom of the screen while there is something to save, or while rows have a tick. */
 export declare const ActionBar: (props: ActionBarProps) => ReactElement;
 
 /** A screen: the header up to the edges, the content with space around it. The head of a table with `stickyHead` stays right under the header. */
@@ -2192,14 +2352,17 @@ export declare const BigNumber: (props: BigNumberProps) => ReactElement;
 /** A row of facts. */
 export declare const Stat: (props: StatProps) => ReactElement;
 
-/** The colour that goes with a value; without limits no judgement. */
-export declare const levelOf: (value: number, warningFrom?: number, dangerFrom?: number) => Intent;
+/** The dashboard of a boat: dials side by side in one plate, in the colour of a `Ship`. */
+export declare const InstrumentPanel: (props: InstrumentPanelProps) => ReactElement;
 
-/** A dial with a needle, for something that is measured all the time. The needle moves along with the value. */
+/** A round dial with a needle, as on the dashboard of a boat, for what is measured all the time. Goes in an `InstrumentPanel`. For many values, or little room, use `Meter`. */
 export declare const Gauge: (props: GaugeProps) => ReactElement;
 
-/** The dashboard of a boat: round instruments side by side in one plate. */
-export declare const InstrumentPanel: (props: InstrumentPanelProps) => ReactElement;
+/** What is measured all the time, one line each, on one quiet plane. Holds `Meter`s. */
+export declare const MeterList: (props: MeterListProps) => ReactElement;
+
+/** A value between its lowest and its highest, such as a temperature. For how far something is, use `Progress`. */
+export declare const Meter: (props: MeterProps) => ReactElement;
 
 /** Things that run, one line each, on one quiet plane. Holds `ActivityRow`s. */
 export declare const ActivityList: (props: ActivityListProps) => ReactElement;
@@ -2294,6 +2457,21 @@ export declare const ShareBar: (props: ShareBarProps) => ReactElement;
 /** A number with its margin on a scale. When the band crosses the line, it may be chance. */
 export declare const MarginBar: (props: MarginBarProps) => ReactElement;
 
+/** The probability of every score: a row per winning margin, and a column per goal of the loser. */
+export declare const ScoreMatrix: (props: ScoreMatrixProps) => ReactElement;
+
+/** Two numbers of many things against each other, with the parties it is about in colour. */
+export declare const ScatterChart: (props: ScatterChartProps) => ReactElement;
+
+/** The profile of two parties on the same axes. An axis that is not known for a party has no point. */
+export declare const RadarChart: (props: RadarChartProps) => ReactElement;
+
+/** Two parties back to back: a bar to the left and one to the right, on the same scale. */
+export declare const MirrorBars: (props: MirrorBarsProps) => ReactElement;
+
+/** Rows against columns, where a stronger colour is a higher number. */
+export declare const HeatGrid: (props: HeatGridProps) => ReactElement;
+
 /** The course of a match. Drag the white handle, use the arrow keys, or press play. */
 export declare const Timeline: (props: TimelineProps) => ReactElement;
 
@@ -2348,7 +2526,10 @@ export declare const groupRows: <Row>(rows: Row[], groupBy?: (value: Row) => str
 /** First a press sorts up, then down, then not. */
 export declare const nextSort: (sort: Sort | null, key: string) => Sort | null;
 
-/** Sorts, selects, loads more, and becomes cards on a phone. */
+/** Ticks all of these, or none when they all have a tick. What is not here now stays as it was. */
+export declare const checkAll: (checked: string[], keys: string[]) => string[];
+
+/** Sorts, selects one row or ticks several, loads more, and becomes cards on a phone. */
 export declare const DataTable: <Row>(props: DataTableProps<Row>) => ReactElement;
 
 /** A row as a card, for `renderCard`. */

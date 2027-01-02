@@ -3,6 +3,7 @@ import { useBreakpoint, useControlled, useNearEnd, useOverflows } from "../core/
 import { cx } from "../core/cx.js";
 import { useRevers } from "../core/provider.jsx";
 import { Icon } from "../icons/Icon.jsx";
+import { Checkbox } from "../controls/Toggles.jsx";
 import { Select } from "../controls/Select.jsx";
 import { Spinner } from "../feedback/Progress.jsx";
 
@@ -53,6 +54,11 @@ import { Spinner } from "../feedback/Progress.jsx";
 //   -- Every row is a link.
 //   rowHref :: (a -> String) | Undefined,
 //   selectedKey :: String | Undefined,
+//   -- The rows with a tick, for an action on several rows at once: show that in an `ActionBar`. Left out: no boxes. May hold keys of rows that are not here now.
+//   checkedKeys :: [String] | Undefined,
+//   onCheck :: ([String] -> ()) | Undefined,
+//   -- The name of a row for a screen reader, next to its box.
+//   checkLabel :: (a -> String) | Undefined,
 //   -- The row that is open, with `renderOpen` below it. Open and close it in `onSelect`; `null` is none.
 //   openKey :: String | Null | Undefined,
 //   -- What an open row shows, over the full width: details, or a form.
@@ -118,13 +124,18 @@ export const groupRows = (rows, groupBy) => {
 export const nextSort = (sort, key) =>
   sort?.key !== key ? { key, descending: false } : sort.descending ? null : { key, descending: true };
 
+// Ticks all of these, or none when they all have a tick. What is not here now stays as it was.
+// checkAll :: ([String], [String]) -> [String]
+export const checkAll = (checked, keys) =>
+  keys.every(key => checked.includes(key)) ? checked.filter(key => !keys.includes(key)) : checked.concat(keys.filter(key => !checked.includes(key)));
+
 // A control inside a row does its own thing, and does not select the row.
 // onControl :: Event -> Boolean
 const onControl = event => event.target instanceof Element && event.target.closest("a, input, label, select, textarea, button:not(.rv-row-link)") !== null;
 
-// Sorts, selects, loads more, and becomes cards on a phone.
+// Sorts, selects one row or ticks several, loads more, and becomes cards on a phone.
 // DataTable :: DataTableProps a -> ReactElement
-export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defaultSort = null, onSortChange, onSelect, rowHref, selectedKey, openKey, renderOpen, groupBy, groupLabel, sectionBy, sectionLabel, density, stickyHead, fixed, renderCard, cardAction, hasMore = false, onMore, loadingMore = false, empty, className, id, style }) => {
+export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defaultSort = null, onSortChange, onSelect, rowHref, selectedKey, checkedKeys, onCheck, checkLabel, openKey, renderOpen, groupBy, groupLabel, sectionBy, sectionLabel, density, stickyHead, fixed, renderCard, cardAction, hasMore = false, onMore, loadingMore = false, empty, className, id, style }) => {
   const { messages, locale, link: Link } = useRevers();
   const columns = allColumns.filter(c => c.only === undefined || rows.some(c.only));
   const [order, setOrder] = useControlled(sort, defaultSort, onSortChange);
@@ -153,6 +164,12 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
   // keyOf :: a -> String
   const keyOf = row => keys.get(row) ?? "";
   const title = columns.find(c => c.isTitle) ?? columns[0];
+  const all = Array.from(keys.values());
+  const ticked = checkedKeys === undefined ? 0 : all.filter(key => checkedKeys.includes(key)).length;
+  // boxOf :: a -> Node
+  const boxOf = row => checkedKeys === undefined ? null : (
+    <Checkbox aria-label={checkLabel ? messages.selectRow + " " + checkLabel(row) : messages.selectRow} checked={checkedKeys.includes(keyOf(row))} onChange={() => onCheck?.(checkAll(checkedKeys, [keyOf(row)]))} />
+  );
   const more = hasMore ? <div className="rv-more" ref={end}>{loadingMore ? <Spinner /> : null}</div> : null;
 
   if (rows.length === 0 && empty) return <div className={className} id={id} style={style}>{empty}</div>;
@@ -183,7 +200,8 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
                 const key = keyOf(row);
                 const card = renderCard(row);
                 return (
-                  <li className={cardAction ? "has-action" : undefined} key={key}>
+                  <li className={cx(cardAction && "has-action", checkedKeys && "has-check", checkedKeys?.includes(key) && "is-checked")} key={key}>
+                    {boxOf(row)}
                     {rowHref ? <Link className="rv-card-row" href={rowHref(row)}>{card}</Link>
                       : onSelect ? <button aria-pressed={selectedKey === undefined ? undefined : key === selectedKey} className="rv-card-row" onClick={() => onSelect(row)} type="button">{card}</button>
                         : <div className="rv-card-row">{card}</div>}
@@ -208,6 +226,11 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
       <table aria-label={label} className={cx("rv-table", density && `is-${density}`, fixed && "is-fixed", (onSelect || rowHref) && "is-clickable")}>
         <thead>
           <tr>
+            {checkedKeys ? (
+              <td className="rv-table-check">
+                <Checkbox aria-label={messages.selectAll} checked={ticked > 0 && ticked === all.length} indeterminate={ticked > 0 && ticked < all.length} onChange={() => onCheck?.(checkAll(checkedKeys, all))} />
+              </td>
+            ) : null}
             {columns.map(c => {
               const active = order?.key === c.key;
               // A column without a name, for example of buttons, has no head.
@@ -234,7 +257,8 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
               const open = renderOpen !== undefined && key === openKey;
               return (
                 <Fragment key={key}>
-                  <tr aria-selected={selectedKey === undefined ? undefined : key === selectedKey} className={open ? "is-open" : undefined} onClick={onSelect ? event => { if (!onControl(event)) onSelect(row); } : undefined}>
+                  <tr aria-selected={checkedKeys ? checkedKeys.includes(key) : selectedKey === undefined ? undefined : key === selectedKey} className={open ? "is-open" : undefined} onClick={onSelect ? event => { if (!onControl(event)) onSelect(row); } : undefined}>
+                    {checkedKeys ? <td className="rv-table-check">{boxOf(row)}</td> : null}
                     {columns.map(c => {
                       const content = c.only === undefined || c.only(row) ? c.render(row) : null;
                       // The name of the row is a real link or button, for the keyboard.
@@ -244,7 +268,7 @@ export const DataTable = ({ label, columns: allColumns, rows, rowKey, sort, defa
                       return c === title ? <th className={cellClass(c)} key={c.key} scope="row">{inside}</th> : <td className={cellClass(c)} key={c.key}>{inside}</td>;
                     })}
                   </tr>
-                  {open && renderOpen ? <tr className="rv-table-open"><td colSpan={columns.length}>{renderOpen(row)}</td></tr> : null}
+                  {open && renderOpen ? <tr className="rv-table-open"><td colSpan={columns.length + (checkedKeys ? 1 : 0)}>{renderOpen(row)}</td></tr> : null}
                 </Fragment>
               );
             })}

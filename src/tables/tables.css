@@ -57,6 +57,9 @@
 .rv-table.is-fixed thead th { hyphens: auto; overflow-wrap: break-word; white-space: normal; }
 .rv-table.is-fixed thead button { max-width: 100%; text-align: inherit; }
 .rv-root .rv-table.is-fixed .rv-row-link { display: block; width: 100%; }
+/* The box fills its cell: a press next to it does not open the row. */
+.rv-table .rv-table-check { width: 40px; padding: 0; }
+.rv-table-check > .rv-toggle { display: flex; align-items: center; min-height: 36px; }
 .rv-points { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--rv-soft); font-weight: 800; text-align: right; }
 .rv-more { display: grid; place-items: center; min-height: 48px; }
 
@@ -65,6 +68,11 @@
 .rv-root .rv-card-row[aria-pressed="true"] { background: var(--rv-soft-strong); }
 .rv-cards li.has-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border-bottom: 1px solid var(--rv-rule); }
 .rv-root .rv-cards li.has-action > .rv-card-row { border-bottom: 0; }
+/* A box in front of the card, and perhaps a button after it. */
+.rv-cards li.has-check { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; border-bottom: 1px solid var(--rv-rule); }
+.rv-cards li.has-check > .rv-toggle { align-self: stretch; align-items: center; min-width: 40px; }
+.rv-root .rv-cards li.has-check > .rv-card-row { border-bottom: 0; }
+.rv-cards li.is-checked { background: var(--rv-soft); box-shadow: -8px 0 0 var(--rv-soft), 8px 0 0 var(--rv-soft); }
 .rv-rowcard { display: flex; justify-content: space-between; gap: 16px; }
 .rv-rowcard > div:first-child { display: grid; min-width: 0; }
 .rv-rowcard small, .rv-rowcard-more { color: var(--rv-muted); font-size: var(--rv-size-small); }
